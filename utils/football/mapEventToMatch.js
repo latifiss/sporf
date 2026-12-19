@@ -3,6 +3,10 @@ function mapEventToMatch(event, existing = {}) {
     ? Number(event.startTimestamp)
     : existing.startTimestamp ?? null;
 
+  if (startTs !== null && !Number.isFinite(Number(startTs))) {
+    throw new TypeError('Provider returned an invalid match start timestamp');
+  }
+
   return {
     competition_name:
       event.tournament?.name ??
