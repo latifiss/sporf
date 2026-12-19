@@ -1,68 +1,78 @@
 # Sporf
 
-Sporf is a multi-sport data API built with Node.js, Express and MongoDB. It exposes sports data across football, basketball, cricket and rugby, with scheduled ingestion jobs for selected football data.
+Sporf is a multi-sport data API built with Node.js, Express and MongoDB. The API currently exposes football, basketball, cricket and rugby resources, alongside scheduled football data collection.
 
 ## Requirements
 
-- Node.js 20+
-- MongoDB 6+
+- Node.js 20 or 22
+- MongoDB
 - npm
 
-## Getting started
+## Local development
 
 ```bash
-npm install
+npm ci
 cp .env.example .env
+# Set MONGODB_URI and ACCESS_TOKEN_SECRET in .env
 npm run dev
 ```
 
-Set `MONGODB_URI` and the required secrets in `.env` before starting the service. Never commit real environment files or credentials.
+Never commit a real `.env` file or production credentials.
 
-## Runtime commands
+## Commands
 
-| Command | Purpose |
+| Command | Description |
 | --- | --- |
-| `npm start` | Start the production HTTP server |
-| `npm run dev` | Start with Node's watch mode |
-| `npm test` | Run the Node.js test suite |
+| `npm start` | Start the HTTP service |
+| `npm run dev` | Start with Node.js watch mode |
+| `npm test` | Run the built-in Node.js test suite |
 | `npm run test:watch` | Run tests in watch mode |
 
-## Health checks
+## Health endpoints
 
-- `GET /health/live` indicates that the process is alive.
-- `GET /health/ready` indicates whether required dependencies, currently MongoDB, are ready.
+- `GET /health/live` checks whether the process is alive.
+- `GET /health/ready` checks whether MongoDB is connected.
 
-Use the readiness endpoint for load-balancer and deployment readiness checks. Liveness should not fail simply because a dependency is temporarily unavailable.
+Use readiness for deployment traffic gating. Liveness deliberately does not depend on MongoDB availability.
 
-## Architecture
+## Current code organization
 
-The existing domain modules are retained to avoid breaking established endpoint paths:
+The existing layout is being modernized incrementally to avoid breaking consumers:
 
-- `routes/`: HTTP route definitions.
-- `controllers/`: request orchestration and response handling.
-- `models/`: Mongoose schemas and persistence.
-- `services/`: reusable business operations.
-- `middleware/`: cross-cutting HTTP concerns.
-- `jobs/`: scheduled ingestion and refresh tasks.
-- `scripts/`: source-specific data collection and import scripts.
+- `routes/`: HTTP route definitions and endpoint mapping.
+- `controllers/`: request handling.
+- `models/`: Mongoose schemas and persistence models.
+- `services/`: shared domain operations.
+- `middleware/`: request context, security and error handling.
+- `jobs/`: scheduled ingestion and refresh jobs.
+- `scripts/`: provider-specific collection and import scripts.
 - `db/`: database connection lifecycle.
-- `utils/`: shared helpers and validation.
+- `utils/`: shared utilities and validation.
+- `tests/`: automated tests.
 
-The HTTP app is created in `app.js`; `server.js` owns process startup, database initialization, background-job registration and graceful shutdown. Importing the app in tests does not start a listener or schedule jobs.
+`app.js` constructs the Express application without opening a listener. `server.js` owns process startup, database initialization, job registration and shutdown.
 
-## Operational notes
+## Configuration
 
-- Configure `CORS_ORIGINS` as a comma-separated allowlist. Do not use `*` with credentialed requests.
-- Set `TRUST_PROXY=true` only when the service is behind a trusted reverse proxy.
-- The API returns a request ID in the `X-Request-Id` response header and in normalized error payloads.
-- Production errors intentionally avoid exposing stack traces or internal exception messages.
-- Background jobs are currently registered after MongoDB connects. They should be migrated to explicitly managed, independently observable workers as the ingestion system is hardened.
+See `.env.example` for the supported runtime variables.
+
+- `CORS_ORIGINS` is a comma-separated origin allowlist. Configure it explicitly for deployed clients.
+- Do not combine wildcard CORS origins with credentialed requests.
+- Set `TRUST_PROXY=true` only when deployed behind a trusted reverse proxy.
+- Keep request bodies small; adjust `JSON_BODY_LIMIT` only for endpoints that genuinely need larger payloads.
+- Configure a long, random `ACCESS_TOKEN_SECRET` and rotate exposed credentials.
+
+## Reliability and known limitations
+
+The current football jobs still contain legacy self-scheduling behavior. They are loaded only after MongoDB connects, but they do not yet expose a unified scheduler lifecycle, distributed locks, bounded concurrency or coordinated cancellation. Run a single ingestion worker instance until those protections are implemented.
+
+The current tests are a starting point, not comprehensive endpoint coverage. Existing route behavior and data contracts must be captured before controller, model or route migrations.
 
 ## Engineering roadmap
 
-1. Establish regression tests and API contract snapshots for every existing endpoint.
-2. Separate ingestion adapters, domain services and persistence repositories.
-3. Add bounded concurrency, retries with jitter, idempotent upserts and distributed job locks.
-4. Add schema/index audits, pagination standards and query-plan checks.
-5. Add structured application metrics, tracing, alerting and data freshness monitoring.
-6. Introduce versioned API contracts and deprecation policy without breaking existing consumers.
+1. Capture endpoint contracts and build regression/integration tests.
+2. Refactor one domain slice at a time into route, controller, service, repository and provider adapter layers.
+3. Make ingestion idempotent with unique indexes, atomic upserts, bounded concurrency, retry/backoff and distributed job locks.
+4. Audit schemas, indexes, pagination, validation and MongoDB query plans.
+5. Add job health, data freshness metrics, tracing, dashboards and alerts.
+6. Add API versioning and documented deprecation policy without breaking current consumers.
