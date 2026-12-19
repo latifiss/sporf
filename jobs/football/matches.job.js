@@ -88,6 +88,7 @@ async function persistMatch(raw) {
       {
         $set: {
           startTimestamp: document.startTimestamp,
+          start_live_at: document.startTimestamp - (LOOKAHEAD_WINDOW_SECONDS - START_LIVE_DELAY_SECONDS),
           status_type: document.status_type,
           active: true,
         },
