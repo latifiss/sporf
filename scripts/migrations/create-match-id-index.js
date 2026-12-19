@@ -49,7 +49,7 @@ async function main() {
     {
       name: INDEX_NAME,
       unique: true,
-      partialFilterExpression: { match_id: { $type: 'string', $ne: '' } },
+      partialFilterExpression: { match_id: { $type: 'string' } },
     }
   );
 
