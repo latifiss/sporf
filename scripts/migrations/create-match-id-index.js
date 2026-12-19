@@ -21,7 +21,7 @@ async function main() {
 
   const collection = mongoose.connection.collection(COLLECTION);
   const duplicates = await collection.aggregate([
-    { $match: { match_id: { $type: 'string', $ne: '' } } },
+    { $match: { match_id: { $type: 'string' } } },
     { $group: { _id: '$match_id', count: { $sum: 1 }, ids: { $push: '$_id' } } },
     { $match: { count: { $gt: 1 } } },
     { $sort: { count: -1 } },
