@@ -47,19 +47,19 @@ class MatchService {
           (this.LOOKAHEAD_WINDOW_SECONDS - this.START_LIVE_DELAY_SECONDS)
         : null;
 
-      if (startTimestamp && startTimestamp - now <= this.LOOKAHEAD_WINDOW_SECONDS) {
-        const MatchWatchList = mongoose.model('MatchWatchList');
-        
-        await MatchWatchList.findOneAndUpdate(
+      if (status_type === 'postponed') {
+        await MatchWatchList.updateOne({ match_id }, { $set: { active: false } });
+        return false;
+      }
+
+      if (startTimestamp && startTimestamp - now <= this.LOOKAHEAD_WINDOW_SECONDS && startTimestamp - now >= -300) {
+        await MatchWatchList.updateOne(
           { match_id },
           {
-            match_id,
-            startTimestamp,
-            start_live_at,
-            status_type,
-            active: true
+            $set: { startTimestamp, start_live_at, status_type, active: true },
+            $setOnInsert: { match_id },
           },
-          { upsert: true, new: true }
+          { upsert: true, runValidators: true, setDefaultsOnInsert: true }
         );
         
         if (this.DEBUG) console.log(`Added to watchlist: ${match_id}`);
