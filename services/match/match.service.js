@@ -1,5 +1,5 @@
 const { Match } = require('../../models/football/match.model');
-const mongoose = require('mongoose');
+const { MatchWatchList } = require('../../models/football/matchWatchList.model');
 
 class MatchService {
   constructor() {
