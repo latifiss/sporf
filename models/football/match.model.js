@@ -141,8 +141,9 @@ const matchSchema = new Schema({
     default: null,
   },
   startTimestamp: {
-    type: String,
+    type: Number,
     required: false,
+    min: 0,
   },
   slug: {
     type: String,
