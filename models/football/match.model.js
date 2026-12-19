@@ -141,7 +141,7 @@ const matchSchema = new Schema({
     default: null,
   },
   startTimestamp: {
-    type: Number,
+    type: String,
     required: false,
   },
   slug: {
@@ -160,7 +160,7 @@ matchSchema.index(
   {
     name: 'uniq_match_id',
     unique: true,
-    partialFilterExpression: { match_id: { $type: 'string', $ne: '' } },
+    partialFilterExpression: { match_id: { $type: 'string' } },
   }
 );
 matchSchema.index({ startTimestamp: -1 });
