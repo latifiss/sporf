@@ -9,7 +9,7 @@ const matchSchema = new Schema({
   },
   competition_id: {
     type: Number,
-    required: true,
+    default: null,
   },
   round: {
     type: String,
@@ -51,7 +51,7 @@ const matchSchema = new Schema({
   },
   home_team_id: {
     type: Number,
-    required: true,
+    default: null,
   },
   away_team_name: {
     type: String,
@@ -60,7 +60,7 @@ const matchSchema = new Schema({
   },
   away_team_id: {
     type: Number,
-    required: true,
+    default: null,
   },
   homeScore_current: {
     type: Number,
@@ -124,7 +124,21 @@ const matchSchema = new Schema({
   },
   match_id: {
     type: String,
-    required: false,
+    trim: true,
+    default: undefined,
+  },
+  api_event_id: {
+    type: String,
+    trim: true,
+    default: null,
+  },
+  last_scraped_at: {
+    type: Number,
+    default: null,
+  },
+  last_live_scraped_at: {
+    type: Number,
+    default: null,
   },
   startTimestamp: {
     type: String,
@@ -140,6 +154,18 @@ const matchSchema = new Schema({
     required: false,
   },
 });
+
+matchSchema.index(
+  { match_id: 1 },
+  {
+    name: 'uniq_match_id',
+    unique: true,
+    partialFilterExpression: { match_id: { $type: 'string' } },
+  }
+);
+matchSchema.index({ startTimestamp: -1 });
+matchSchema.index({ status_type: 1, startTimestamp: 1 });
+matchSchema.index({ competition_id: 1, startTimestamp: -1 });
 
 module.exports = {
   Match: mongoose.model('Match', matchSchema),

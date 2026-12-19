@@ -1,4 +1,4 @@
-const Match = require('../../models/football/match/match.model');
+const { Match } = require('../../models/football/match.model');
 const mongoose = require('mongoose');
 
 class MatchService {
@@ -13,44 +13,30 @@ class MatchService {
   }
 
   async createOrUpdateMatch(matchData) {
-    try {
-      const {
-        match_id,
-        competition_id,
-        home_team_id,
-        away_team_id,
-        startTimestamp,
-        ...rest
-      } = matchData;
-
-      const existingMatch = await Match.findOne({ match_id });
-
-      if (existingMatch) {
-        const updatedMatch = await Match.findOneAndUpdate(
-          { match_id },
-          { ...rest, updatedAt: new Date() },
-          { new: true }
-        );
-        
-        if (this.DEBUG) console.log(`Updated match: ${match_id}`);
-        return { match: updatedMatch, created: false };
-      } else {
-        const newMatch = await Match.create({
-          match_id,
-          competition_id,
-          home_team_id,
-          away_team_id,
-          startTimestamp,
-          ...rest
-        });
-        
-        if (this.DEBUG) console.log(`Created match: ${match_id}`);
-        return { match: newMatch, created: true };
-      }
-    } catch (error) {
-      console.error(`Error creating/updating match: ${error.message}`);
-      throw error;
+    const { match_id, ...fields } = matchData;
+    if (!match_id || typeof match_id !== 'string') {
+      throw new TypeError('A string match_id is required for match upserts');
     }
+
+    let result;
+    try {
+      result = await Match.updateOne(
+        { match_id },
+        { $set: { ...fields, updatedAt: new Date() }, $setOnInsert: { match_id } },
+        { upsert: true, runValidators: true, setDefaultsOnInsert: true }
+      );
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      result = await Match.updateOne(
+        { match_id },
+        { $set: { ...fields, updatedAt: new Date() } },
+        { runValidators: true }
+      );
+    }
+
+    const match = await Match.findOne({ match_id }).lean();
+    if (!match) throw new Error(`Match upsert did not return a document: ${match_id}`);
+    return { match, created: Boolean(result.upsertedCount || result.upsertedId) };
   }
 
   async addToWatchList(match_id, startTimestamp, status_type) {
@@ -61,19 +47,19 @@ class MatchService {
           (this.LOOKAHEAD_WINDOW_SECONDS - this.START_LIVE_DELAY_SECONDS)
         : null;
 
-      if (startTimestamp && startTimestamp - now <= this.LOOKAHEAD_WINDOW_SECONDS) {
-        const MatchWatchList = mongoose.model('MatchWatchList');
-        
-        await MatchWatchList.findOneAndUpdate(
+      if (status_type === 'postponed') {
+        await MatchWatchList.updateOne({ match_id }, { $set: { active: false } });
+        return false;
+      }
+
+      if (startTimestamp && startTimestamp - now <= this.LOOKAHEAD_WINDOW_SECONDS && startTimestamp - now >= -300) {
+        await MatchWatchList.updateOne(
           { match_id },
           {
-            match_id,
-            startTimestamp,
-            start_live_at,
-            status_type,
-            active: true
+            $set: { startTimestamp, start_live_at, status_type, active: true },
+            $setOnInsert: { match_id },
           },
-          { upsert: true, new: true }
+          { upsert: true, runValidators: true, setDefaultsOnInsert: true }
         );
         
         if (this.DEBUG) console.log(`Added to watchlist: ${match_id}`);
@@ -152,32 +138,45 @@ class MatchService {
       return result;
     } catch (error) {
       console.error(`Error processing match: ${error.message}`);
-      return null;
+      throw error;
     }
   }
 
-  async bulkProcessMatches(matchesArray) {
-    const results = {
-      total: matchesArray.length,
-      created: 0,
-      updated: 0,
-      failed: 0
+  async bulkProcessMatches(matchesArray, options = {}) {
+    if (!Array.isArray(matchesArray)) {
+      throw new TypeError('matchesArray must be an array');
+    }
+
+    const concurrency = Math.max(1, Math.min(Number(options.concurrency) || 5, 20));
+    const results = { total: matchesArray.length, created: 0, updated: 0, failed: 0 };
+    let cursor = 0;
+
+    const worker = async () => {
+      while (true) {
+        const index = cursor++;
+        if (index >= matchesArray.length) return;
+
+        try {
+          const result = await this.processScrapedMatch(matchesArray[index]);
+          if (result?.created) results.created++;
+          else if (result) results.updated++;
+          else results.failed++;
+        } catch (error) {
+          results.failed++;
+          console.error(JSON.stringify({
+            level: 'error',
+            event: 'match_ingestion_failed',
+            matchId: matchesArray[index]?.match_id ?? matchesArray[index]?.event_id ?? null,
+            message: error.message,
+          }));
+        }
+      }
     };
 
-    for (const matchData of matchesArray) {
-      try {
-        const result = await this.processScrapedMatch(matchData);
-        if (result) {
-          if (result.created) results.created++;
-          else results.updated++;
-        } else {
-          results.failed++;
-        }
-      } catch (error) {
-        results.failed++;
-        console.error(`Error in bulk processing: ${error.message}`);
-      }
-    }
+    await Promise.all(Array.from(
+      { length: Math.min(concurrency, matchesArray.length) },
+      () => worker()
+    ));
 
     return results;
   }

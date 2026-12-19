@@ -15,6 +15,10 @@ const matchWatchListSchema = new mongoose.Schema(
       type: String,
       default: 'not_started',
     },
+    start_live_at: {
+      type: Number,
+      default: null,
+    },
     active: {
       type: Boolean,
       default: true,
@@ -22,6 +26,8 @@ const matchWatchListSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+matchWatchListSchema.index({ active: 1, startTimestamp: 1 });
 
 module.exports = {
   MatchWatchList: mongoose.model('MatchWatchList', matchWatchListSchema),
