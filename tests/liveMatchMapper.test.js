@@ -52,3 +52,10 @@ test('does not turn a missing event timestamp into NaN', () => {
   const result = mapEventToMatch({ startTimestamp: null }, { startTimestamp: 1770000000 });
   assert.equal(result.startTimestamp, 1770000000);
 });
+
+test('rejects invalid provider timestamps', () => {
+  assert.throws(
+    () => mapEventToMatch({ startTimestamp: 'not-a-timestamp' }, {}),
+    /invalid match start timestamp/
+  );
+});
