@@ -1,0 +1,62 @@
+[
+  {
+    "name": "FC Midtjylland",
+    "short_name": "Midtjylland",
+    "team_id": 1289
+  },
+  {
+    "name": "Randers FC",
+    "short_name": "Randers",
+    "team_id": 1301
+  },
+  {
+    "name": "Odense Boldklub",
+    "short_name": "OB",
+    "team_id": 1286
+  },
+  {
+    "name": "Vejle",
+    "short_name": "Vejle",
+    "team_id": 4872
+  },
+  {
+    "name": "Brøndby IF",
+    "short_name": "Brøndby",
+    "team_id": 1281
+  },
+  {
+    "name": "AGF",
+    "short_name": "AGF",
+    "team_id": 1291
+  },
+  {
+    "name": "FC København",
+    "short_name": "København",
+    "team_id": 1284
+  },
+  {
+    "name": "Sønderjyske Fodbold",
+    "short_name": "Sønderjyske",
+    "team_id": 1295
+  },
+  {
+    "name": "Silkeborg IF",
+    "short_name": "Silkeborg",
+    "team_id": 1285
+  },
+  {
+    "name": "FC Nordsjælland",
+    "short_name": "Nordsjælland",
+    "team_id": 1292
+  },
+  {
+    "name": "FC Fredericia",
+    "short_name": "FC Fredericia",
+    "team_id": 1302
+  },
+  {
+    "name": "Viborg FF",
+    "short_name": "Viborg",
+    "team_id": 1288
+  }
+]
