@@ -1,46 +1,20 @@
-require('dotenv').config();
 const mongoose = require('mongoose');
-
-let isDBConnected = false;
-const connectionCallbacks = [];
-
-const connectDB = async () => {
-  try {
-    console.log('🔌 Attempting MongoDB connection...');
-    await mongoose.connect(process.env.MONGODB_URI, {
-      dbName: 'sport',
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-      serverSelectionTimeoutMS: 30000,
-      socketTimeoutMS: 45000,
-      maxPoolSize: 10,
-      retryWrites: true,
-      retryReads: true,
-    });
-
-    isDBConnected = true;
-    console.log('✅ MongoDB connected successfully!');
-
-    connectionCallbacks.forEach((cb) => cb());
-    connectionCallbacks.length = 0;
-  } catch (err) {
-    console.error('❌ MongoDB connection failed:', err.message);
-    console.log('🔄 Retrying in 5 seconds...');
-    setTimeout(connectDB, 5000);
-  }
-};
-
-mongoose.connection.on('disconnected', () => {
-  isDBConnected = false;
-  console.log('💔 Disconnected from MongoDB');
-});
-
-const onConnected = (callback) => {
-  if (isDBConnected) {
-    callback();
-  } else {
-    connectionCallbacks.push(callback);
-  }
-};
-
-module.exports = { connectDB, onConnected, mongoose };
+async function connectDB() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error('MONGODB_URI is required to connect to MongoDB');
+  mongoose.set('strictQuery', true);
+  await mongoose.connect(uri, {
+    dbName: process.env.MONGODB_DATABASE || 'sport',
+    serverSelectionTimeoutMS: Number(process.env.MONGODB_SERVER_SELECTION_TIMEOUT_MS) || 10000,
+    socketTimeoutMS: Number(process.env.MONGODB_SOCKET_TIMEOUT_MS) || 45000,
+    maxPoolSize: Number(process.env.MONGODB_MAX_POOL_SIZE) || 20,
+    minPoolSize: Number(process.env.MONGODB_MIN_POOL_SIZE) || 2,
+    retryWrites: true,
+    retryReads: true,
+  });
+  console.info(JSON.stringify({ level: 'info', event: 'mongodb_connected', database: mongoose.connection.name }));
+  return mongoose.connection;
+}
+mongoose.connection.on('disconnected', () => console.warn(JSON.stringify({ level: 'warn', event: 'mongodb_disconnected' })));
+mongoose.connection.on('error', (error) => console.error('MongoDB connection error:', error.message));
+module.exports = { connectDB, mongoose };
