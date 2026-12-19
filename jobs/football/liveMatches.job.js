@@ -105,6 +105,10 @@ async function fetchEventWithRetry(matchId) {
 async function pollOneMatch(watch) {
   const existingMatch = await Match.findOne({ match_id: watch.match_id }).lean();
   if (!existingMatch?.match_id) {
+    await MatchWatchList.updateOne(
+      { match_id: watch.match_id },
+      { $set: { active: false } }
+    );
     return { status: 'missing_match', matchId: watch.match_id };
   }
 
