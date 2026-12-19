@@ -23,6 +23,7 @@ const adminRouter = require('./routes/shared/admin.routes');
 const requestContext = require('./middleware/requestContext');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
@@ -34,7 +35,12 @@ app.use((req, res, next) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
-const allowedOrigins = (process.env.CORS_ORIGINS || '').split(',').map((origin) => origin.trim()).filter(Boolean);
+
+const allowedOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(cors({
   origin(origin, callback) {
     if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return callback(null, true);
@@ -45,9 +51,13 @@ app.use(cors({
   credentials: process.env.CORS_CREDENTIALS === 'true',
   maxAge: 86400,
 }));
-if (process.env.NODE_ENV !== 'test') app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+}
 app.use(express.json({ limit: process.env.JSON_BODY_LIMIT || '1mb' }));
 app.use(express.urlencoded({ extended: false, limit: process.env.JSON_BODY_LIMIT || '1mb' }));
+
 app.use('/health', healthRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/team', teamRouter);
@@ -68,4 +78,5 @@ app.use('/api/cricket/competition', cricketCompetitionRouter);
 app.use('/api/cricket/player', cricketPlayerRouter);
 app.use(notFound);
 app.use(errorHandler);
+
 module.exports = app;
