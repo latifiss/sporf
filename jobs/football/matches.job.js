@@ -14,6 +14,10 @@ function normalizeMatch(raw) {
   const matchId = raw.match_id ?? raw.event_id ?? raw.api_event_id ?? null;
   if (matchId === null || matchId === undefined || String(matchId).trim() === '') return null;
 
+  if (!raw.competition_name || !raw.home_team_name || !raw.away_team_name) {
+    throw new TypeError(`Match ${matchId} is missing a required competition or team name`);
+  }
+
   const startTimestamp = raw.startTimestamp == null ? null : Number(raw.startTimestamp);
   if (startTimestamp !== null && !Number.isFinite(startTimestamp)) {
     throw new TypeError(`Invalid startTimestamp for match ${matchId}`);
@@ -96,8 +100,11 @@ async function persistMatch(raw) {
       },
       { upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
-  } else if (isPostponed) {
-    await MatchWatchList.updateOne({ match_id }, { $set: { active: false } });
+  } else {
+    await MatchWatchList.updateOne(
+      { match_id },
+      { $set: { active: false, status_type: document.status_type } }
+    );
   }
 
   return { created, watchlisted: isStartingSoon && !isPostponed };

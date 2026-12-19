@@ -1,5 +1,5 @@
 const { Match } = require('../../models/football/match.model');
-const mongoose = require('mongoose');
+const { MatchWatchList } = require('../../models/football/matchWatchList.model');
 
 class MatchService {
   constructor() {
@@ -52,11 +52,12 @@ class MatchService {
         return false;
       }
 
-      if (startTimestamp && startTimestamp - now <= this.LOOKAHEAD_WINDOW_SECONDS && startTimestamp - now >= -300) {
+      const normalizedStartTimestamp = startTimestamp == null ? null : Number(startTimestamp);
+      if (normalizedStartTimestamp !== null && Number.isFinite(normalizedStartTimestamp) && normalizedStartTimestamp - now <= this.LOOKAHEAD_WINDOW_SECONDS && normalizedStartTimestamp - now >= -300) {
         await MatchWatchList.updateOne(
           { match_id },
           {
-            $set: { startTimestamp, start_live_at, status_type, active: true },
+            $set: { startTimestamp: normalizedStartTimestamp, start_live_at, status_type, active: true },
             $setOnInsert: { match_id },
           },
           { upsert: true, runValidators: true, setDefaultsOnInsert: true }
@@ -77,6 +78,9 @@ class MatchService {
       const startTimestamp = matchData.startTimestamp
         ? Number(matchData.startTimestamp)
         : null;
+      if (startTimestamp !== null && !Number.isFinite(startTimestamp)) {
+        throw new TypeError('startTimestamp must be a finite Unix timestamp');
+      }
 
       const match_id =
         matchData.match_id ??
@@ -119,8 +123,8 @@ class MatchService {
         awayScore_penalties: matchData.awayScore_penalties ?? null,
         awayScore_normaltime: matchData.awayScore_normaltime ?? null,
         currentPeriodStartTimestamp: matchData.currentPeriodStartTimestamp ?? null,
-        match_id,
-        api_event_id: matchData.api_event_id ?? null,
+        match_id: String(match_id),
+        api_event_id: matchData.api_event_id == null ? null : String(matchData.api_event_id),
         startTimestamp,
         slug: matchData.slug || '',
         finalResultOnly: matchData.finalResultOnly === true,
