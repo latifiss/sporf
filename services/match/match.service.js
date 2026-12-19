@@ -1,4 +1,4 @@
-const Match = require('../../models/football/match/match.model');
+const { Match } = require('../../models/football/match.model');
 const mongoose = require('mongoose');
 
 class MatchService {
@@ -18,27 +18,25 @@ class MatchService {
       throw new TypeError('A string match_id is required for match upserts');
     }
 
-    const now = new Date();
-    const update = await Match.updateOne(
-      { match_id },
-      {
-        $set: { ...fields, updatedAt: now },
-        $setOnInsert: { match_id, createdAt: now },
-      },
-      {
-        upsert: true,
-        runValidators: true,
-        setDefaultsOnInsert: true,
-      }
-    );
+    let result;
+    try {
+      result = await Match.updateOne(
+        { match_id },
+        { $set: { ...fields, updatedAt: new Date() }, $setOnInsert: { match_id } },
+        { upsert: true, runValidators: true, setDefaultsOnInsert: true }
+      );
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      result = await Match.updateOne(
+        { match_id },
+        { $set: { ...fields, updatedAt: new Date() } },
+        { runValidators: true }
+      );
+    }
 
     const match = await Match.findOne({ match_id }).lean();
     if (!match) throw new Error(`Match upsert did not return a document: ${match_id}`);
-
-    return {
-      match,
-      created: Boolean(update.upsertedCount || update.upsertedId),
-    };
+    return { match, created: Boolean(result.upsertedCount || result.upsertedId) };
   }
 
   async addToWatchList(match_id, startTimestamp, status_type) {
