@@ -1,15 +1,28 @@
 {
-  "name": "sportsapi",
+  "name": "sporf",
   "version": "1.0.0",
-  "main": "index.js",
+  "private": true,
+  "description": "A multi-sport data API",
+  "main": "server.js",
   "scripts": {
-    "start": "nodemon app.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "test:watch": "node --test --watch"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "sports",
+    "sports-data",
+    "api",
+    "football",
+    "basketball",
+    "cricket",
+    "rugby"
+  ],
+  "license": "UNLICENSED",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.864.0",
     "aws-sdk": "^2.1692.0",

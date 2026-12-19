@@ -1,10 +1,8 @@
-require('express-async-errors');
-const { connectDB } = require('./db/index');
-const express = require('express');
 require('dotenv').config();
-const morgan = require('morgan');
+const express = require('express');
 const cors = require('cors');
-
+const morgan = require('morgan');
+const healthRouter = require('./routes/health.route');
 const teamRouter = require('./routes/football/team/team.route');
 const competitionRouter = require('./routes/football/competition/competition.route');
 const matchRouter = require('./routes/football/match/match.route');
@@ -12,57 +10,56 @@ const footballStandingRouter = require('./routes/football/competition/standing.r
 const lineupRouter = require('./routes/football/lineup.route');
 const playerRouter = require('./routes/football/player/player.route');
 const matchStatsRouter = require('./routes/football/stats.route');
-
-const rugbyteamRouter = require('./routes/rugby/team.routes');
-const rugbycompetitionRouter = require('./routes/rugby/competition.routes');
-const rugbyplayerRouter = require('./routes/rugby/player.routes');
-
-const basketballteamRouter = require('./routes/basketball/team/team.routes');
-const basketballcompetitionRouter = require('./routes/basketball/competition.routes');
-const basketballplayerRouter = require('./routes/basketball/player.routes');
-
-const cricketteamRouter = require('./routes/cricket/team.routes');
-const cricketcompetitionRouter = require('./routes/cricket/competition.routes');
-const cricketplayerRouter = require('./routes/cricket/player.routes');
-
+const rugbyTeamRouter = require('./routes/rugby/team.routes');
+const rugbyCompetitionRouter = require('./routes/rugby/competition.routes');
+const rugbyPlayerRouter = require('./routes/rugby/player.routes');
+const basketballTeamRouter = require('./routes/basketball/team/team.routes');
+const basketballCompetitionRouter = require('./routes/basketball/competition.routes');
+const basketballPlayerRouter = require('./routes/basketball/player.routes');
+const cricketTeamRouter = require('./routes/cricket/team.routes');
+const cricketCompetitionRouter = require('./routes/cricket/competition.routes');
+const cricketPlayerRouter = require('./routes/cricket/player.routes');
 const adminRouter = require('./routes/shared/admin.routes');
-
-const {
-  CompetitionScraper,
-} = require('./scripts/football/competition/competition');
+const requestContext = require('./middleware/requestContext');
+const notFound = require('./middleware/notFound');
+const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
+app.use(requestContext);
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
 
-const allowedOrigins = [
-  'http://localhost:3000',
-  'http://localhost:3001',
-  'http://localhost:3002',
-];
+const allowedOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-const corsOptions = {
-  origin: allowedOrigins,
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true,
-};
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error('Origin is not allowed by CORS'));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
+  credentials: process.env.CORS_CREDENTIALS === 'true',
+  maxAge: 86400,
+}));
 
-app.use(cors(corsOptions));
-app.use(express.json());
-app.use(morgan('dev'));
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+}
+app.use(express.json({ limit: process.env.JSON_BODY_LIMIT || '1mb' }));
+app.use(express.urlencoded({ extended: false, limit: process.env.JSON_BODY_LIMIT || '1mb' }));
 
-connectDB();
-
+app.use('/health', healthRouter);
 app.use('/api/admin', adminRouter);
-
-// require('./jobs/football/standings.job');
-require('./jobs/football/matches.job');
-require('./jobs/football/liveMatches.job');
-require('./jobs/football/lineups.job');
-require('./jobs/football/incidents.job');
-require('./jobs/football/statistics.job');
-require('./jobs/football/tv.job');
-require('./jobs/football/highlight.job');
-
 app.use('/api/team', teamRouter);
 app.use('/api/competition', competitionRouter);
 app.use('/api/match', matchRouter);
@@ -70,26 +67,16 @@ app.use('/api/standing', footballStandingRouter);
 app.use('/api/lineup', lineupRouter);
 app.use('/api/player', playerRouter);
 app.use('/api/match-stats', matchStatsRouter);
+app.use('/api/rugby/team', rugbyTeamRouter);
+app.use('/api/rugby/competition', rugbyCompetitionRouter);
+app.use('/api/rugby/player', rugbyPlayerRouter);
+app.use('/api/basketball/team', basketballTeamRouter);
+app.use('/api/basketball/competition', basketballCompetitionRouter);
+app.use('/api/basketball/player', basketballPlayerRouter);
+app.use('/api/cricket/team', cricketTeamRouter);
+app.use('/api/cricket/competition', cricketCompetitionRouter);
+app.use('/api/cricket/player', cricketPlayerRouter);
+app.use(notFound);
+app.use(errorHandler);
 
-app.use('/api/rugby/team', rugbyteamRouter);
-app.use('/api/rugby/competition', rugbycompetitionRouter);
-app.use('/api/rugby/player', rugbyplayerRouter);
-
-app.use('/api/basketball/team', basketballteamRouter);
-app.use('/api/basketball/competition', basketballcompetitionRouter);
-app.use('/api/basketball/player', basketballplayerRouter);
-
-app.use('/api/cricket/team', cricketteamRouter);
-app.use('/api/cricket/competition', cricketcompetitionRouter);
-app.use('/api/cricket/player', cricketplayerRouter);
-
-app.use((err, req, res, next) => {
-  res.status(500).json({ error: err.message });
-});
-
-const PORT = process.env.PORT;
-
-app.listen(PORT, () => {
-  console.clear();
-  console.log('port is listening on ' + PORT);
-});
+module.exports = app;
