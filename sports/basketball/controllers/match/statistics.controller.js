@@ -1,4 +1,4 @@
-const BasketballStatistics = require('../../models/match/statistics.model');
+const BasketballStatistics = require('../../../models/basketball/match/statistics.model');
 
 const createStatistics = async (req, res) => {
   try {

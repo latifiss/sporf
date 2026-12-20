@@ -1,4 +1,4 @@
-const BasketballCompetition = require('../../models/competition/competition.model');
+const BasketballCompetition = require('../../../models/basketball/competition/competition.model');
 
 const createCompetition = async (req, res) => {
   try {

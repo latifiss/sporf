@@ -1,25 +1,2 @@
-const express = require('express');
-const router = express.Router();
-const {
-  createHistorical,
-  updateHistorical,
-  getHistoricalByTeamId,
-  getAllHistorical,
-  getHistoricalSummary,
-  getHistoricalByCompetition,
-  getHistoricalByYearRange,
-  getChampionships,
-  deleteHistorical,
-} = require('../../../controllers/football/team/historical.controller');
-
-router.post('/', createHistorical);
-router.put('/:id', updateHistorical);
-router.delete('/:id', deleteHistorical);
-router.get('/team/:teamId', getHistoricalByTeamId);
-router.get('/', getAllHistorical);
-router.get('/summary/:teamId', getHistoricalSummary);
-router.get('/competition/:teamId/:competitionName', getHistoricalByCompetition);
-router.get('/range/:teamId/:startYear/:endYear', getHistoricalByYearRange);
-router.get('/championships/:teamId', getChampionships);
-
-module.exports = router;
+// Backward-compatible import. New code should use the sports domain path.
+module.exports = require('../../../sports/football/routes/team/historical.route.js');

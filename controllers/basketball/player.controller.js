@@ -1,2 +1,2 @@
-// Compatibility entry point. Import from sports/basketball/controllers/player.controller.js in new code.
+// Backward-compatible import. New code should use the sports domain path.
 module.exports = require('../../sports/basketball/controllers/player.controller.js');
