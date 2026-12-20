@@ -1,2 +1,2 @@
-// Backward-compatible import. New code should use the basketball domain path.
-module.exports = require('../sports/basketball/services/standing.service');
+// Backward-compatible import. Prefer the sport-specific service path.
+module.exports = require('./basketball/standing.service');

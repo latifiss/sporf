@@ -1,2 +1,25 @@
-// Backward-compatible import. New code should use the sports domain path.
-module.exports = require('../../../sports/football/routes/team/squad.routes.js');
+const express = require('express');
+const router = express.Router();
+const {
+  createSquad,
+  updateSquad,
+  getSquadByTeamId,
+  getAllSquads,
+  getSquadSummary,
+  getPlayersByPosition,
+  getTopScorers,
+  getMostValuablePlayers,
+  deleteSquad,
+} = require('../../../controllers/football/team/squad.controller');
+
+router.post('/', createSquad);
+router.put('/:id', updateSquad);
+router.delete('/:id', deleteSquad);
+router.get('/team/:teamId', getSquadByTeamId);
+router.get('/', getAllSquads);
+router.get('/summary/:teamId', getSquadSummary);
+router.get('/position/:teamId/:position', getPlayersByPosition);
+router.get('/scorers/:teamId', getTopScorers);
+router.get('/valuable/:teamId', getMostValuablePlayers);
+
+module.exports = router;

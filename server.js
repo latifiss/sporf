@@ -10,8 +10,8 @@ let server;
 let shuttingDown = false;
 
 function startBackgroundJobs() {
-  require('./sports/football/jobs/matches.job');
-  require('./sports/football/jobs/liveMatches.job');
+  require('./jobs/football/matches.job');
+  require('./jobs/football/liveMatches.job');
   require('./jobs/football/lineups.job');
   require('./jobs/football/incidents.job');
   require('./jobs/football/statistics.job');
