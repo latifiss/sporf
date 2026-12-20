@@ -37,14 +37,16 @@ Use readiness for deployment traffic gating. Liveness deliberately does not depe
 
 ## Current code organization
 
-The existing layout is being modernized incrementally to avoid breaking consumers:
+Sport-specific code is grouped inside each architectural folder. Keep the top-level folders stable:
 
-- `routes/`: HTTP route definitions and endpoint mapping.
-- `controllers/`: request handling.
-- `models/`: Mongoose schemas and persistence models.
-- `services/`: shared domain operations.
-- `middleware/`: request context, security and error handling.
-- `jobs/`: scheduled ingestion and refresh jobs.
+- `routes/{sport}/`: sport-specific HTTP route definitions and endpoint mapping.
+- `controllers/{sport}/`: sport-specific request handling.
+- `models/{sport}/`: sport-specific Mongoose schemas and persistence models.
+- `services/{sport}/`: sport-specific business operations.
+- `middleware/`: shared request context, security and error handling.
+- `jobs/{sport}/`: sport-specific scheduled ingestion and refresh jobs.
+- `providers/{sport}/{provider}/`: sport-specific provider integrations.
+- `ingestion/{sport}/`: sport-specific normalization and ingestion workflows.
 - `scripts/`: provider-specific collection and import scripts.
 - `db/`: database connection lifecycle.
 - `utils/`: shared utilities and validation.
