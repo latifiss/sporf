@@ -78,3 +78,12 @@ The current tests are a starting point, not comprehensive endpoint coverage. Exi
 4. Audit schemas, indexes, pagination, validation and MongoDB query plans.
 5. Add job health, data freshness metrics, tracing, dashboards and alerts.
 6. Add API versioning and documented deprecation policy without breaking current consumers.
+
+
+## Canonical football event resource
+
+New integrations should use `/api/events` for football event operations. The existing `/api/match` route remains available as a backward-compatible alias while clients migrate. Both routes currently delegate to the same handlers and preserve the existing response and MongoDB document contracts.
+
+The event-domain entry points are being introduced under `controllers/football/events`, `models/football/events`, and `routes/football/events`. The model facade exports `Event` while reusing the existing Mongoose model and collection; this avoids creating a second collection or changing stored documents during the migration. Provider payload keys and legacy persistence fields are intentionally not renamed as part of a filesystem/API resource rename.
+
+This branch is an incremental migration, not yet a complete relocation of every sport's models, controllers, services, jobs, ingestion modules, scripts, and tests. Those modules must be moved together with their imports and verified before removing the compatibility paths.
