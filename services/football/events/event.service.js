@@ -1,7 +1,7 @@
 const { Match } = require('../../../models/football/events/event.model');
 const { ingestEvent, syncEventWatchlist } = require('../../../ingestion/football/events/eventIngestion.service');
 
-class MatchService {
+class EventService {
   async findEventByEventId(match_id) {
     return Match.findOne({ match_id }).lean();
   }
@@ -27,7 +27,7 @@ class MatchService {
   }
 
   async processScrapedEvent(matchData) {
-    const result = await ingestMatch(matchData);
+    const result = await ingestEvent(matchData);
     if (result.skipped) return null;
     const match = await Match.findOne({ match_id: result.match_id }).lean();
     if (!match) throw new Error(`Match upsert did not return a document: ${result.match_id}`);
@@ -69,4 +69,4 @@ class MatchService {
   }
 }
 
-module.exports = new MatchService();
+module.exports = new EventService();
