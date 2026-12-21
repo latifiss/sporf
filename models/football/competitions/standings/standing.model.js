@@ -29,7 +29,7 @@ const footballStandingSchema = new Schema({
   },
   phase_type: {
     type: String,
-    enum: ['league', 'group', 'conference', 'division', 'round', 'other'],
+    enum: ['league', 'group', 'conference', 'division', 'round', 'knockout', 'playoff', 'final', 'other'],
     default: 'league',
   },
   stage_name: { type: String, default: null, trim: true },
