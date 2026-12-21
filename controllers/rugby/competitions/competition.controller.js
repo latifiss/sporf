@@ -1,4 +1,4 @@
-const RugbyCompetition = require('../../models/rugby/rugbyCompetition.model');
+const RugbyCompetition = require('../../models/rugby/competitions/rugbyCompetition.model');
 
 exports.createCompetition = async (req, res) => {
   try {
