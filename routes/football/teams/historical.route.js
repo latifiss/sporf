@@ -10,7 +10,7 @@ const {
   getHistoricalByYearRange,
   getChampionships,
   deleteHistorical,
-} = require('../../../controllers/football/team/historical.controller');
+} = require('../../../controllers/football/teams/historical.controller');
 
 router.post('/', createHistorical);
 router.put('/:id', updateHistorical);
