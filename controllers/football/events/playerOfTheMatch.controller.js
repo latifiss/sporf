@@ -1,4 +1,4 @@
-const PlayerOfTheMatch = require('../../../models/football/match/playerOfTheMatch.model');
+const PlayerOfTheMatch = require('../../../models/football/events/playerOfTheMatch.model');
 
 exports.getPlayerOfTheMatchByMatchId = async (req, res) => {
   try {
