@@ -1,4 +1,4 @@
-const National = require('../../../models/football/player/national.model');
+const National = require('../../../models/football/players/national-team.model');
 
 const createNational = async (req, res) => {
   try {
