@@ -1,4 +1,4 @@
-const Standing = require('../models/competition/standing.model');
+const Standing = require('../../../../models/basketball/competitions/standings/standing.model');
 
 class StandingService {
   static async createOrUpdateStanding(data, season, league) {
