@@ -10,7 +10,7 @@ const {
   getTeamComparison,
   getTeamStatsByCategory,
   deleteStatistics,
-} = require('../../../controllers/football/team/statistics.controller');
+} = require('../../../controllers/football/teams/statistics.controller');
 
 router.post('/', createStatistics);
 router.put('/:id', updateStatistics);
