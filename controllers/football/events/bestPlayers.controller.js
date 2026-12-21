@@ -1,4 +1,4 @@
-const BestPlayers = require('../../../models/football/match/bestPlayer.model');
+const BestPlayers = require('../../../models/football/events/bestPlayer.model');
 
 /**
  * Get best players by match ID
