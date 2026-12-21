@@ -2,16 +2,16 @@ const { Match } = require('../../../models/football/events/event.model');
 const { ingestEvent, syncEventWatchlist } = require('../../../ingestion/football/events/eventIngestion.service');
 
 class EventService {
-  async findEventByEventId(match_id) {
-    return Match.findOne({ match_id }).lean();
+  async findEventByEventId(eventId) {
+    return Match.findOne({ match_id: eventId }).lean();
   }
 
   async createOrUpdateEvent(matchData) {
     const result = await ingestEvent(matchData);
     if (result.skipped) return { match: null, created: false };
-    const match = await Match.findOne({ match_id: result.match_id }).lean();
-    if (!match) throw new Error(`Match upsert did not return a document: ${result.match_id}`);
-    return { match, created: result.created };
+    const event = await Match.findOne({ match_id: result.match_id }).lean();
+    if (!event) throw new Error(`Event upsert did not return a document: ${result.match_id}`);
+    return { event, created: result.created };
   }
 
   async addToWatchList(match_id, startTimestamp, status_type) {
@@ -29,7 +29,7 @@ class EventService {
   async processScrapedEvent(matchData) {
     const result = await ingestEvent(matchData);
     if (result.skipped) return null;
-    const match = await Match.findOne({ match_id: result.match_id }).lean();
+    const event = await Match.findOne({ match_id: result.match_id }).lean();
     if (!match) throw new Error(`Match upsert did not return a document: ${result.match_id}`);
     return { match, created: result.created };
   }
