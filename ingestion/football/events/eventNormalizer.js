@@ -52,4 +52,4 @@ function normalizeMatch(raw = {}) {
   };
 }
 
-module.exports = { normalizeMatch };
+module.exports = { normalizeMatch, normalizeEvent: normalizeMatch };
