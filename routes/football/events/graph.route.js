@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const graphController = require('../../../controllers/football/match/graph.controller');
+const graphController = require('../../../controllers/football/events/graph.controller');
 
 router.get('/match/:match_id', graphController.getGraphByMatchId);
 
