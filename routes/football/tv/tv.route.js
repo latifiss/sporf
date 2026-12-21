@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const tvBroadcastController = require('../../../../controllers/football/events/tv/tv.controller');
+const tvBroadcastController = require('../../../controllers/football/tv/tv.controller');
 
 router.get(
   '/event/:sport_event_id',
