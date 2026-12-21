@@ -1,4 +1,4 @@
-const Overall = require('../../../models/football/team/overall.model');
+const Overall = require('../../../models/football/teams/overall.model');
 
 const createOverall = async (req, res) => {
   try {
