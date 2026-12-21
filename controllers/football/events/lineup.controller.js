@@ -1,4 +1,4 @@
-const { MatchLineup } = require('../../../models/football/match/lineup.model');
+const { MatchLineup } = require('../../../models/football/events/lineups.model');
 
 const createMatchLineup = async (req, res) => {
   try {
