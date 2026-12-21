@@ -1,10 +1,10 @@
 const cron = require('node-cron');
 const axios = require('axios');
-const Incident = require('../../models/football/match/incidents.model');
+const Incident = require('../../../models/football/events/eventIncidents.model');
 const {
   MatchWatchList,
-} = require('../../models/football/matchWatchList.model');
-const { Match } = require('../../models/football/match.model');
+} = require('../../../models/football/events/eventWatchList.model');
+const { Match } = require('../../../models/football/events/event.model');
 
 const POLL_INTERVAL_CRON = '* * * * *'; // every 1 minute
 const NOW = () => Math.floor(Date.now() / 1000);
