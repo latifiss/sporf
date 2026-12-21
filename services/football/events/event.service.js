@@ -1,12 +1,12 @@
-const { Match } = require('../../models/football/match.model');
-const { ingestMatch, syncMatchWatchlist } = require('../../sports/football/ingestion/matchIngestion.service');
+const { Match } = require('../../../models/football/events/event.model');
+const { ingestEvent, syncEventWatchlist } = require('../../../ingestion/football/events/eventIngestion.service');
 
 class MatchService {
-  async findMatchByMatchId(match_id) {
+  async findEventByEventId(match_id) {
     return Match.findOne({ match_id }).lean();
   }
 
-  async createOrUpdateMatch(matchData) {
+  async createOrUpdateEvent(matchData) {
     const result = await ingestMatch(matchData);
     if (result.skipped) return { match: null, created: false };
     const match = await Match.findOne({ match_id: result.match_id }).lean();
@@ -26,7 +26,7 @@ class MatchService {
     });
   }
 
-  async processScrapedMatch(matchData) {
+  async processScrapedEvent(matchData) {
     const result = await ingestMatch(matchData);
     if (result.skipped) return null;
     const match = await Match.findOne({ match_id: result.match_id }).lean();
@@ -34,18 +34,18 @@ class MatchService {
     return { match, created: result.created };
   }
 
-  async bulkProcessMatches(matchesArray, options = {}) {
-    if (!Array.isArray(matchesArray)) throw new TypeError('matchesArray must be an array');
+  async bulkProcessEvents(eventsArray, options = {}) {
+    if (!Array.isArray(eventsArray)) throw new TypeError('eventsArray must be an array');
     const concurrency = Math.max(1, Math.min(Number(options.concurrency) || 5, 20));
-    const results = { total: matchesArray.length, created: 0, updated: 0, failed: 0 };
+    const results = { total: eventsArray.length, created: 0, updated: 0, failed: 0 };
     let cursor = 0;
 
     const worker = async () => {
       while (true) {
         const index = cursor++;
-        if (index >= matchesArray.length) return;
+        if (index >= eventsArray.length) return;
         try {
-          const result = await this.processScrapedMatch(matchesArray[index]);
+          const result = await this.processScrapedEvent(eventsArray[index]);
           if (result?.created) results.created += 1;
           else if (result) results.updated += 1;
           else results.failed += 1;
@@ -53,8 +53,8 @@ class MatchService {
           results.failed += 1;
           console.error(JSON.stringify({
             level: 'error',
-            event: 'football_match_ingestion_failed',
-            matchId: matchesArray[index]?.match_id ?? matchesArray[index]?.event_id ?? null,
+            event: 'football_event_ingestion_failed',
+            eventId: eventsArray[index]?.match_id ?? eventsArray[index]?.event_id ?? null,
             message: error.message,
           }));
         }
@@ -62,7 +62,7 @@ class MatchService {
     };
 
     await Promise.all(Array.from(
-      { length: Math.min(concurrency, matchesArray.length) },
+      { length: Math.min(concurrency, eventsArray.length) },
       () => worker()
     ));
     return results;
