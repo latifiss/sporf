@@ -1,6 +1,6 @@
-const { Match } = require('../../../models/football/match.model');
-const { MatchWatchList } = require('../../../models/football/matchWatchList.model');
-const { normalizeMatch } = require('./matchNormalizer');
+const { Match } = require('../../../models/football/events/event.model');
+const { EventWatchList } = require('../../../models/football/events/eventWatchList.model');
+const { normalizeEvent } = require('./eventNormalizer');
 
 const LOOKAHEAD_WINDOW_SECONDS = 60 * 60;
 const START_LIVE_DELAY_SECONDS = 5 * 60;
@@ -8,20 +8,20 @@ const TERMINAL_STATUSES = new Set([
   'finished', 'canceled', 'cancelled', 'postponed', 'abandoned',
 ]);
 
-async function upsertMatch(document) {
-  const { match_id, ...fields } = document;
+async function upsertEvent(document) {
+  const { event_id, ...fields } = document;
   let result;
 
   try {
     result = await Match.updateOne(
-      { match_id },
-      { $set: fields, $setOnInsert: { match_id } },
+      { event_id },
+      { $set: fields, $setOnInsert: { event_id } },
       { upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
   } catch (error) {
     if (error.code !== 11000) throw error;
     result = await Match.updateOne(
-      { match_id },
+      { event_id },
       { $set: fields },
       { runValidators: true }
     );
@@ -30,8 +30,8 @@ async function upsertMatch(document) {
   return { created: Boolean(result.upsertedCount || result.upsertedId) };
 }
 
-async function syncMatchWatchlist(document, now = Math.floor(Date.now() / 1000)) {
-  const { match_id, startTimestamp, status_type } = document;
+async function syncEventWatchlist(document, now = Math.floor(Date.now() / 1000)) {
+  const { event_id, startTimestamp, status_type } = document;
   const normalizedStatus = String(status_type || '').toLowerCase();
   const startsWithinWindow = startTimestamp !== null
     && startTimestamp - now <= LOOKAHEAD_WINDOW_SECONDS
@@ -39,15 +39,15 @@ async function syncMatchWatchlist(document, now = Math.floor(Date.now() / 1000))
   const shouldWatch = startsWithinWindow && !TERMINAL_STATUSES.has(normalizedStatus);
 
   if (!shouldWatch) {
-    await MatchWatchList.updateOne(
-      { match_id },
+    await EventWatchList.updateOne(
+      { event_id },
       { $set: { active: false, status_type } }
     );
     return false;
   }
 
-  await MatchWatchList.updateOne(
-    { match_id },
+  await EventWatchList.updateOne(
+    { event_id },
     {
       $set: {
         startTimestamp,
@@ -55,7 +55,7 @@ async function syncMatchWatchlist(document, now = Math.floor(Date.now() / 1000))
         status_type,
         active: true,
       },
-      $setOnInsert: { match_id },
+      $setOnInsert: { event_id },
     },
     { upsert: true, runValidators: true, setDefaultsOnInsert: true }
   );
@@ -63,20 +63,20 @@ async function syncMatchWatchlist(document, now = Math.floor(Date.now() / 1000))
   return true;
 }
 
-async function ingestMatch(raw) {
-  const document = normalizeMatch(raw);
+async function ingestEvent(raw) {
+  const document = normalizeEvent(raw);
   if (!document) return { skipped: true, created: false, watchlisted: false };
 
-  const { created } = await upsertMatch(document);
-  const watchlisted = await syncMatchWatchlist(document);
+  const { created } = await upsertEvent(document);
+  const watchlisted = await syncEventWatchlist(document);
 
-  return { skipped: false, created, watchlisted, match_id: document.match_id };
+  return { skipped: false, created, watchlisted, event_id: document.event_id };
 }
 
 module.exports = {
-  ingestMatch,
-  normalizeMatch,
-  upsertMatch,
-  syncMatchWatchlist,
+  ingestEvent,
+  normalizeEvent,
+  upsertEvent,
+  syncEventWatchlist,
   TERMINAL_STATUSES,
 };
