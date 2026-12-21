@@ -1,5 +1,5 @@
 const cron = require('node-cron');
-const matchesIndex = require('../../scripts/football/matches/index');
+const matchesIndex = require('../../../scripts/football/matches/index');
 const Match = require('../../../models/football/events/eventDetails.model');
 
 async function updateEventes() {
