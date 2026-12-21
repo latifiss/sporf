@@ -126,6 +126,11 @@ const standingSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    competition_format: {
+      type: String,
+      enum: ['league', 'cup', 'tournament', 'other'],
+      default: 'league',
+    },
     season: {
       type: String,
       default: '2023-2024',
