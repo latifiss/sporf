@@ -1,4 +1,4 @@
-const Highlight = require('../../../models/football/match/highlight.model');
+const Highlight = require('../../../models/football/events/highlights.model');
 
 exports.getHighlightById = async (req, res) => {
   try {
