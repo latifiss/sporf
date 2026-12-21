@@ -1,10 +1,10 @@
-const { Match } = require('../../../models/football/events/event.model');
+const { Event } = require('../../../models/football/events/event.model');
 
 exports.getMatchById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const match = await Match.findOne({ id });
+    const match = await Event.findOne({ id });
 
     if (!match) {
       return res.status(404).json({
@@ -41,7 +41,7 @@ exports.getMatchesByIds = async (req, res) => {
       });
     }
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       id: { $in: ids },
     });
 
@@ -72,11 +72,11 @@ exports.upsertMatch = async (req, res) => {
       });
     }
 
-    const existingMatch = await Match.findOne({ id });
+    const existingMatch = await Event.findOne({ id });
 
     let result;
     if (existingMatch) {
-      result = await Match.findOneAndUpdate({ id }, req.body, {
+      result = await Event.findOneAndUpdate({ id }, req.body, {
         new: true,
         runValidators: true,
         upsert: false,
@@ -132,7 +132,7 @@ exports.createMatch = async (req, res) => {
       });
     }
 
-    const existing = await Match.findOne({ id });
+    const existing = await Event.findOne({ id });
     if (existing) {
       return res.status(409).json({
         code: 0,
@@ -180,7 +180,7 @@ exports.updateMatch = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const match = await Match.findOneAndUpdate({ id }, req.body, {
+    const match = await Event.findOneAndUpdate({ id }, req.body, {
       new: true,
       runValidators: true,
       upsert: false,
@@ -222,7 +222,7 @@ exports.deleteMatch = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const match = await Match.findOneAndDelete({ id });
+    const match = await Event.findOneAndDelete({ id });
 
     if (!match) {
       return res.status(404).json({
@@ -251,12 +251,12 @@ exports.getAllMatches = async (req, res) => {
   try {
     const { limit = 100, page = 1 } = req.query;
 
-    const matches = await Match.find()
+    const matches = await Event.find()
       .sort({ startTimestamp: -1 })
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments();
+    const total = await Event.countDocuments();
 
     res.status(200).json({
       code: 1,
@@ -290,7 +290,7 @@ exports.getMatchesByDate = async (req, res) => {
     const startTimestamp = Math.floor(dateObj.getTime() / 1000);
     const endTimestamp = startTimestamp + 86400;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       startTimestamp: {
         $gte: startTimestamp,
         $lt: endTimestamp,
@@ -323,7 +323,7 @@ exports.getKeyMatchesByDate = async (req, res) => {
     const startTimestamp = Math.floor(dateObj.getTime() / 1000);
     const endTimestamp = startTimestamp + 86400;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       startTimestamp: {
         $gte: startTimestamp,
         $lt: endTimestamp,
@@ -356,7 +356,7 @@ exports.getMatchesByStatus = async (req, res) => {
     const { status } = req.params;
     const { limit = 100 } = req.query;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       'status.type': status,
     })
       .sort({ startTimestamp: -1 })
@@ -386,7 +386,7 @@ exports.getMatchesByStatusByDate = async (req, res) => {
     const startTimestamp = Math.floor(dateObj.getTime() / 1000);
     const endTimestamp = startTimestamp + 86400;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       'status.type': status,
       startTimestamp: {
         $gte: startTimestamp,
@@ -416,14 +416,14 @@ exports.getMatchesByCompetition = async (req, res) => {
     const { competitionId } = req.params;
     const { limit = 100, page = 1 } = req.query;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       'tournament.id': competitionId,
     })
       .sort({ startTimestamp: -1 })
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments({
+    const total = await Event.countDocuments({
       'tournament.id': competitionId,
     });
 
@@ -455,14 +455,14 @@ exports.getMatchesByTeam = async (req, res) => {
     const { teamId } = req.params;
     const { limit = 100, page = 1 } = req.query;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
     })
       .sort({ startTimestamp: -1 })
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments({
+    const total = await Event.countDocuments({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
     });
 
@@ -496,7 +496,7 @@ exports.getResults = async (req, res) => {
     const cutoffTimestamp =
       Math.floor(Date.now() / 1000) - parseInt(days) * 86400;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       'status.type': 'finished',
       startTimestamp: { $gte: cutoffTimestamp },
     })
@@ -504,7 +504,7 @@ exports.getResults = async (req, res) => {
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments({
+    const total = await Event.countDocuments({
       'status.type': 'finished',
       startTimestamp: { $gte: cutoffTimestamp },
     });
@@ -539,7 +539,7 @@ exports.getFixtures = async (req, res) => {
     const cutoffTimestamp = Math.floor(Date.now() / 1000);
     const futureTimestamp = cutoffTimestamp + parseInt(days) * 86400;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       'status.type': { $in: ['notstarted', 'canceled', 'postponed'] },
       startTimestamp: {
         $gte: cutoffTimestamp,
@@ -550,7 +550,7 @@ exports.getFixtures = async (req, res) => {
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments({
+    const total = await Event.countDocuments({
       'status.type': { $in: ['notstarted', 'canceled', 'postponed'] },
       startTimestamp: {
         $gte: cutoffTimestamp,
@@ -583,7 +583,7 @@ exports.getFixtures = async (req, res) => {
 
 exports.getLiveMatches = async (req, res) => {
   try {
-    const matches = await Match.find({
+    const matches = await Event.find({
       'status.type': 'inprogress',
     }).sort({ startTimestamp: 1 });
 
@@ -607,7 +607,7 @@ exports.getHeadToHead = async (req, res) => {
     const { team1Id, team2Id } = req.params;
     const { limit = 10 } = req.query;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [
         {
           'homeTeam.id': team1Id,
@@ -670,7 +670,7 @@ exports.getMatchesByRound = async (req, res) => {
   try {
     const { competitionId, round } = req.params;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       'tournament.id': competitionId,
       'roundInfo.round': parseInt(round),
     }).sort({ startTimestamp: 1 });
@@ -695,14 +695,14 @@ exports.getMatchesByCountry = async (req, res) => {
     const { country } = req.params;
     const { limit = 100, page = 1 } = req.query;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       'tournament.category.name': { $regex: country, $options: 'i' },
     })
       .sort({ startTimestamp: -1 })
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments({
+    const total = await Event.countDocuments({
       'tournament.category.name': { $regex: country, $options: 'i' },
     });
 
@@ -734,14 +734,14 @@ exports.getMatchesByVenue = async (req, res) => {
     const { venueId } = req.params;
     const { limit = 100, page = 1 } = req.query;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       'venue.id': venueId,
     })
       .sort({ startTimestamp: -1 })
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments({ 'venue.id': venueId });
+    const total = await Event.countDocuments({ 'venue.id': venueId });
 
     res.status(200).json({
       code: 1,
@@ -771,14 +771,14 @@ exports.getMatchesByReferee = async (req, res) => {
     const { refereeId } = req.params;
     const { limit = 100, page = 1 } = req.query;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       'referee.id': refereeId,
     })
       .sort({ startTimestamp: -1 })
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments({ 'referee.id': refereeId });
+    const total = await Event.countDocuments({ 'referee.id': refereeId });
 
     res.status(200).json({
       code: 1,
@@ -808,7 +808,7 @@ exports.searchMatches = async (req, res) => {
     const { query } = req.query;
     const { limit = 50 } = req.query;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [
         { 'homeTeam.name': { $regex: query, $options: 'i' } },
         { 'awayTeam.name': { $regex: query, $options: 'i' } },
@@ -845,7 +845,7 @@ exports.getTodayMatches = async (req, res) => {
     const startTimestamp = Math.floor(today.getTime() / 1000);
     const endTimestamp = Math.floor(tomorrow.getTime() / 1000);
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       startTimestamp: {
         $gte: startTimestamp,
         $lt: endTimestamp,
@@ -890,7 +890,7 @@ exports.getTomorrowMatches = async (req, res) => {
     const startTimestamp = Math.floor(tomorrow.getTime() / 1000);
     const endTimestamp = Math.floor(dayAfterTomorrow.getTime() / 1000);
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       startTimestamp: {
         $gte: startTimestamp,
         $lt: endTimestamp,
@@ -923,7 +923,7 @@ exports.getYesterdayMatches = async (req, res) => {
     const startTimestamp = Math.floor(yesterday.getTime() / 1000);
     const endTimestamp = Math.floor(today.getTime() / 1000);
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       startTimestamp: {
         $gte: startTimestamp,
         $lt: endTimestamp,
@@ -953,7 +953,7 @@ exports.getMatchesByDateRange = async (req, res) => {
     const startTimestamp = Math.floor(new Date(startDate).getTime() / 1000);
     const endTimestamp = Math.floor(new Date(endDate).getTime() / 1000) + 86400;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       startTimestamp: {
         $gte: startTimestamp,
         $lt: endTimestamp,
@@ -982,7 +982,7 @@ exports.updateMatchScore = async (req, res) => {
     const { id } = req.params;
     const { homeScore, awayScore } = req.body;
 
-    const match = await Match.findOneAndUpdate(
+    const match = await Event.findOneAndUpdate(
       { id },
       {
         'homeScore.current': homeScore,
@@ -1033,7 +1033,7 @@ exports.updateMatchStatus = async (req, res) => {
       updateData.winnerCode = winnerCode;
     }
 
-    const match = await Match.findOneAndUpdate({ id }, updateData, {
+    const match = await Event.findOneAndUpdate({ id }, updateData, {
       new: true,
     });
 
@@ -1092,7 +1092,7 @@ exports.bulkUpsertMatches = async (req, res) => {
     }
 
     if (operations.length > 0) {
-      const bulkResult = await Match.bulkWrite(operations, { ordered: false });
+      const bulkResult = await Event.bulkWrite(operations, { ordered: false });
       results.push(bulkResult);
     }
 
@@ -1120,7 +1120,7 @@ exports.getMatchStatisticsSummary = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const match = await Match.findOne({ id });
+    const match = await Event.findOne({ id });
 
     if (!match) {
       return res.status(404).json({
@@ -1192,12 +1192,12 @@ exports.getMatchesByTeam = async (req, res) => {
       query['status.type'] = status;
     }
 
-    const matches = await Match.find(query)
+    const matches = await Event.find(query)
       .sort({ startTimestamp: -1 })
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments(query);
+    const total = await Event.countDocuments(query);
 
     res.status(200).json({
       code: 1,
@@ -1229,7 +1229,7 @@ exports.getFixturesByTeam = async (req, res) => {
 
     const currentTimestamp = Math.floor(Date.now() / 1000);
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'status.type': { $in: ['notstarted', 'canceled', 'postponed'] },
       startTimestamp: { $gt: currentTimestamp },
@@ -1238,7 +1238,7 @@ exports.getFixturesByTeam = async (req, res) => {
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments({
+    const total = await Event.countDocuments({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'status.type': { $in: ['notstarted', 'canceled', 'postponed'] },
       startTimestamp: { $gt: currentTimestamp },
@@ -1280,7 +1280,7 @@ exports.getResultsByTeam = async (req, res) => {
       dateFilter = { startTimestamp: { $gte: cutoffTimestamp } };
     }
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'status.type': 'finished',
       ...dateFilter,
@@ -1289,7 +1289,7 @@ exports.getResultsByTeam = async (req, res) => {
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments({
+    const total = await Event.countDocuments({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'status.type': 'finished',
       ...dateFilter,
@@ -1325,7 +1325,7 @@ exports.getFixturesByTeamByCompetition = async (req, res) => {
 
     const currentTimestamp = Math.floor(Date.now() / 1000);
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'tournament.id': competitionId,
       'status.type': { $in: ['notstarted', 'canceled', 'postponed'] },
@@ -1335,7 +1335,7 @@ exports.getFixturesByTeamByCompetition = async (req, res) => {
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments({
+    const total = await Event.countDocuments({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'tournament.id': competitionId,
       'status.type': { $in: ['notstarted', 'canceled', 'postponed'] },
@@ -1378,7 +1378,7 @@ exports.getResultsByTeamByCompetition = async (req, res) => {
       dateFilter = { startTimestamp: { $gte: cutoffTimestamp } };
     }
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'tournament.id': competitionId,
       'status.type': 'finished',
@@ -1388,7 +1388,7 @@ exports.getResultsByTeamByCompetition = async (req, res) => {
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments({
+    const total = await Event.countDocuments({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'tournament.id': competitionId,
       'status.type': 'finished',
@@ -1426,7 +1426,7 @@ exports.getTeamStatistics = async (req, res) => {
     const cutoffTimestamp =
       Math.floor(Date.now() / 1000) - parseInt(days) * 86400;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'status.type': 'finished',
       startTimestamp: { $gte: cutoffTimestamp },
@@ -1518,7 +1518,7 @@ exports.getTeamForm = async (req, res) => {
     const { teamId } = req.params;
     const { limit = 10 } = req.query;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'status.type': 'finished',
     })
@@ -1585,12 +1585,12 @@ exports.getHomeMatchesByTeam = async (req, res) => {
       query['status.type'] = status;
     }
 
-    const matches = await Match.find(query)
+    const matches = await Event.find(query)
       .sort({ startTimestamp: -1 })
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments(query);
+    const total = await Event.countDocuments(query);
 
     res.status(200).json({
       code: 1,
@@ -1628,12 +1628,12 @@ exports.getAwayMatchesByTeam = async (req, res) => {
       query['status.type'] = status;
     }
 
-    const matches = await Match.find(query)
+    const matches = await Event.find(query)
       .sort({ startTimestamp: -1 })
       .limit(parseInt(limit))
       .skip((parseInt(page) - 1) * parseInt(limit));
 
-    const total = await Match.countDocuments(query);
+    const total = await Event.countDocuments(query);
 
     res.status(200).json({
       code: 1,
@@ -1665,7 +1665,7 @@ exports.getTeamUpcomingFixtures = async (req, res) => {
 
     const currentTimestamp = Math.floor(Date.now() / 1000);
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'status.type': { $in: ['notstarted', 'canceled', 'postponed'] },
       startTimestamp: { $gt: currentTimestamp },
@@ -1693,7 +1693,7 @@ exports.getTeamRecentResults = async (req, res) => {
     const { teamId } = req.params;
     const { limit = 5 } = req.query;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'status.type': 'finished',
     })
@@ -1719,7 +1719,7 @@ exports.getTeamCompetitionStats = async (req, res) => {
   try {
     const { teamId, competitionId } = req.params;
 
-    const matches = await Match.find({
+    const matches = await Event.find({
       $or: [{ 'homeTeam.id': teamId }, { 'awayTeam.id': teamId }],
       'tournament.id': competitionId,
       'status.type': 'finished',
