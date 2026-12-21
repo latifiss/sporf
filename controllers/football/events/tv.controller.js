@@ -1,4 +1,4 @@
-const TVBroadcast = require('../../../models/football/match/tv.model');
+const TVBroadcast = require('../../../models/football/events/tv.model');
 const Match = require('../../../models/football/match/match.model');
 
 exports.getTVBroadcastByEventId = async (req, res) => {
