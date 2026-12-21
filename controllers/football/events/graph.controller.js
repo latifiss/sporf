@@ -1,4 +1,4 @@
-const Graph = require('../../../models/football/match/graph.model');
+const Graph = require('../../../models/football/events/graph.model');
 
 exports.getGraphByMatchId = async (req, res) => {
   try {
