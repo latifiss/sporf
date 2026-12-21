@@ -10,7 +10,7 @@ const {
   getTopScorers,
   getMostValuablePlayers,
   deleteSquad,
-} = require('../../../controllers/football/team/squad.controller');
+} = require('../../../controllers/football/teams/squad.controller');
 
 router.post('/', createSquad);
 router.put('/:id', updateSquad);
