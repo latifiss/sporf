@@ -11,7 +11,7 @@ const {
   getTotalTitles,
   getHonoursTimeline,
   deleteHonour,
-} = require('../../../controllers/football/team/honours.controller');
+} = require('../../../controllers/football/teams/honours.controller');
 
 router.post('/', createHonour);
 router.put('/:id', updateHonour);
