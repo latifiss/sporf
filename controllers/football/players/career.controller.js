@@ -1,4 +1,4 @@
-const Career = require('../../../models/football/player/career.model');
+const Career = require('../../../models/football/players/career.model');
 
 const createCareer = async (req, res) => {
   try {
