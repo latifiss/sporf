@@ -1,4 +1,4 @@
-function normalizeMatch(raw = {}) {
+function normalizeEvent(raw = {}) {
   const matchId = raw.match_id ?? raw.event_id ?? raw.api_event_id ?? null;
   if (matchId == null || String(matchId).trim() === '') return null;
 
@@ -52,4 +52,4 @@ function normalizeMatch(raw = {}) {
   };
 }
 
-module.exports = { normalizeMatch, normalizeEvent: normalizeMatch };
+module.exports = { normalizeMatch, normalizeMatch: normalizeEvent };
