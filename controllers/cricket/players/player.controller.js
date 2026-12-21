@@ -1,4 +1,4 @@
-const CricketPlayer = require('../../models/cricket/cricketPlayer.model');
+const CricketPlayer = require('../../models/cricket/players/cricketPlayer.model');
 
 const createPlayer = async (req, res) => {
   try {
