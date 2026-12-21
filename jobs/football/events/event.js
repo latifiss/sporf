@@ -1,6 +1,6 @@
 const cron = require('node-cron');
 const matchesIndex = require('../../scripts/football/matches/index');
-const { Event } = require('../../../models/football/matchs/matchDetails.model');
+const Match = require('../../../models/football/events/eventDetails.model');
 
 async function updateEventes() {
   console.log('🔄 Running matches update job...');
@@ -10,7 +10,7 @@ async function updateEventes() {
       const data = await scraper();
 
       if (!data || !Array.isArray(data) || data.length === 0) {
-        console.warn('⚠️ Eventes scraper returned no data, skipping...');
+        console.warn('⚠️ Match scraper returned no data, skipping...');
         continue;
       }
 
@@ -20,7 +20,7 @@ async function updateEventes() {
           continue;
         }
 
-        await Event.findOneAndUpdate({ match_id: match.match_id }, match, {
+        await Match.findOneAndUpdate({ match_id: match.match_id }, match, {
           upsert: true,
           new: true,
         });
@@ -39,6 +39,6 @@ async function updateEventes() {
 
 cron.schedule('*/10 * * * *', updateEventes);
 
-console.log('⏳ Eventes cron job scheduled to run every 10 minutes');
+console.log('⏳ Match cron job scheduled to run every 10 minutes');
 
 module.exports = updateEventes;
