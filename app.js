@@ -8,6 +8,9 @@ const competitionRouter = require('./routes/football/competitions/competition.ro
 const matchRouter = require('./routes/football/events/match.route');
 const eventRouter = require('./routes/football/events/events.routes');
 const footballStandingRouter = require('./routes/football/competitions/standings/standing.route');
+const basketballStandingRouter = require('./routes/basketball/competitions/standings/standing.route');
+const eventHighlightsRouter = require('./routes/football/events/highlights/highlight.route');
+const eventTVRouter = require('./routes/football/events/tv/tv.route');
 const lineupRouter = require('./routes/football/events/lineups.route');
 const playerRouter = require('./routes/football/players/player.route');
 const matchStatsRouter = require('./routes/football/stats.route');
@@ -67,6 +70,9 @@ app.use('/api/events', eventRouter);
 // Backward-compatible alias. New integrations should use /api/events.
 app.use('/api/match', matchRouter);
 app.use('/api/standing', footballStandingRouter);
+app.use('/api/basketball/standing', basketballStandingRouter);
+app.use('/api/events/highlights', eventHighlightsRouter);
+app.use('/api/events/tv', eventTVRouter);
 app.use('/api/lineup', lineupRouter);
 app.use('/api/player', playerRouter);
 app.use('/api/match-stats', matchStatsRouter);
