@@ -1,5 +1,5 @@
-const MatchStatistics = require('../../../models/football/match/statistics.model');
-const Match = require('../../../models/football/match/match.model');
+const MatchStatistics = require('../../../models/football/events/statistics.model');
+const Match = require('../../../models/football/events/eventDetails.model');
 
 exports.getMatchStatisticsByMatchId = async (req, res) => {
   try {
