@@ -7,7 +7,7 @@ class MatchService {
   }
 
   async createOrUpdateEvent(matchData) {
-    const result = await ingestMatch(matchData);
+    const result = await ingestEvent(matchData);
     if (result.skipped) return { match: null, created: false };
     const match = await Match.findOne({ match_id: result.match_id }).lean();
     if (!match) throw new Error(`Match upsert did not return a document: ${result.match_id}`);
@@ -19,7 +19,7 @@ class MatchService {
     if (normalized !== null && (!Number.isFinite(normalized) || normalized < 0)) {
       throw new TypeError('startTimestamp must be a finite non-negative Unix timestamp');
     }
-    return syncMatchWatchlist({
+    return syncEventWatchlist({
       match_id: String(match_id),
       startTimestamp: normalized,
       status_type,
