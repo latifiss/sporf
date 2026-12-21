@@ -1,10 +1,10 @@
 const cron = require('node-cron');
 const axios = require('axios');
-const TVBroadcast = require('../../../../models/football/events/tv/tv.model');
-const { Match } = require('../../../../models/football/events/event.model');
+const TVBroadcast = require('../../../models/football/tv/tv.model');
+const { Match } = require('../../../models/football/events/event.model');
 const {
   MatchWatchList,
-} = require('../../../../models/football/events/eventWatchList.model');
+} = require('../../../models/football/events/eventWatchList.model');
 
 const DEBUG = false;
 const DAYS_AHEAD = 8; // Look for matches happening in 6-8 days
