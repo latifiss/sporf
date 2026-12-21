@@ -1,4 +1,4 @@
-const Standing = require('../../../models/basketball/competition/standing.model');
+const Standing = require('../../../models/basketball/competitions/standing.model');
 
 const createStanding = async (req, res) => {
   try {
