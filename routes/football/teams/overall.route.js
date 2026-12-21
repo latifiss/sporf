@@ -12,7 +12,7 @@ const {
   getTeamComparison,
   getCoachHistory,
   deleteOverall,
-} = require('../../../controllers/football/team/overall.controller');
+} = require('../../../controllers/football/teams/overall.controller');
 
 router.post('/', createOverall);
 router.put('/:id', updateOverall);
