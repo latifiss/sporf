@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const highlightController = require('../../../controllers/football/match/highlight.controller');
+const highlightController = require('../../../controllers/football/events/highlight.controller');
 
 router.get('/:id', highlightController.getHighlightById);
 
