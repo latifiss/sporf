@@ -1,4 +1,4 @@
-const Transfer = require('../../../models/football/player/transfer.model');
+const Transfer = require('../../../models/football/players/transfers.model');
 
 const createTransfer = async (req, res) => {
   try {
