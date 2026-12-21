@@ -1,10 +1,10 @@
 const cron = require('node-cron');
 const axios = require('axios');
-const { Match } = require('../../../models/football/match.model');
-const { MatchWatchList } = require('../../../models/football/matchWatchList.model');
+const { Match } = require('../../../models/football/events/event.model');
+const { MatchWatchList } = require('../../../models/football/events/eventWatchList.model');
 const { mapWithConcurrency } = require('../../../utils/asyncPool');
-const { mapEventToMatch } = require('../providers/uniscore/event.mapper');
-const { TERMINAL_STATUSES } = require('../ingestion/matchIngestion.service');
+const { mapEventToMatch } = require('../../../providers/football/uniscore/event.mapper');
+const { TERMINAL_STATUSES } = require('../../../ingestion/football/events/eventIngestion.service');
 
 const POLL_CONCURRENCY = Math.max(1, Math.min(Number(process.env.LIVE_MATCH_POLL_CONCURRENCY) || 5, 20));
 const REQUEST_TIMEOUT_MS = Math.max(1000, Number(process.env.LIVE_MATCH_REQUEST_TIMEOUT_MS) || 10000);
