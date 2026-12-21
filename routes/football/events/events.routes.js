@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 // Canonical resource name: event. Provider and persistence fields retain their legacy match naming.
-const matchController = require('../../../controllers/football/match.controller');
+const matchController = require('../../../controllers/football/events/event.controller');
 
 router.post('/batch', matchController.getMatchesByIds);
 router.post('/', matchController.upsertMatch);
