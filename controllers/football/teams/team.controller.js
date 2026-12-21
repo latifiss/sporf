@@ -1,4 +1,4 @@
-const Team = require('../../../models/football/team/team.model');
+const Team = require('../../../models/football/teams/team.model');
 
 const createTeam = async (req, res) => {
   try {
