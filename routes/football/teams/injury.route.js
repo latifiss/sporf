@@ -10,7 +10,7 @@ const {
   getInjurySummary,
   getInjuredPlayers,
   deleteInjury,
-} = require('../../../controllers/football/team/injury.controller');
+} = require('../../../controllers/football/teams/injury.controller');
 
 router.post('/', createInjury);
 router.put('/:id', updateInjury);
