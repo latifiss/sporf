@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const transferController = require('../../../controllers/football/competition/transfers.controller');
+const transferController = require('../../../controllers/football/competitions/transfers.controller');
 
 router.post('/', transferController.createTransfer);
 router.get('/', transferController.getTransfers);
