@@ -1,4 +1,4 @@
-const Historical = require('../../../models/football/team/historical.model');
+const Historical = require('../../../models/football/teams/historical.model');
 
 const createHistorical = async (req, res) => {
   try {
