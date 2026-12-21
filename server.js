@@ -15,8 +15,8 @@ function startBackgroundJobs() {
   require('./jobs/football/events/lineups.job');
   require('./jobs/football/events/incidents.job');
   require('./jobs/football/events/statistics.job');
-  require('./jobs/football/events/tv/tv.job');
-  require('./jobs/football/events/highlights/highlight.job');
+  require('./jobs/football/tv/tv.job');
+  require('./jobs/football/highlights/highlight.job');
   require('./jobs/football/competitions/standings/standings.job');
 }
 
