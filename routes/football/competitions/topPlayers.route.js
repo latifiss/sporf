@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const topPlayersController = require('../../../controllers/football/competition/topPlayers.controller');
+const topPlayersController = require('../../../controllers/football/competitions/topPlayers.controller');
 
 router.post('/', topPlayersController.createOrUpdateTopPlayers);
 router.get('/', topPlayersController.getTopPlayers);
