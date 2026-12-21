@@ -4,7 +4,7 @@ const fs = require('fs');
 
 async function gha1() {
   try {
-    const teamsFile = path.join(__dirname, '../../../utils/footballteams.json');
+    const teamsFile = path.join(__dirname, '../../../../utils/footballteams.json');
     const teamsData = JSON.parse(fs.readFileSync(teamsFile, 'utf8'));
 
     const { data } = await axios.get(
