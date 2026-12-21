@@ -22,8 +22,8 @@ async function runScrapersOnce() {
         return;
       }
       if (!Array.isArray(data?.matches) || !data.matches.length) return;
-      totals.received += data.events.length;
-      await mapWithConcurrency(data.events, EVENT_CONCURRENCY, async (raw) => {
+      totals.received += data.matches.length;
+      await mapWithConcurrency(data.matches, EVENT_CONCURRENCY, async (raw) => {
         try {
           const result = await ingestEvent(raw);
           if (result.skipped) totals.skipped += 1;
