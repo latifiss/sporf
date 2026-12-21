@@ -1,4 +1,4 @@
-const Honour = require('../../../models/football/team/honours.model');
+const Honour = require('../../../models/football/teams/honours.model');
 
 const createHonour = async (req, res) => {
   try {
