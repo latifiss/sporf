@@ -1,8 +1,8 @@
 const cron = require('node-cron');
-const standingsIndex = require('../../scripts/football/standings/index');
+const standingsIndex = require('../../../../scripts/football/competitions/standings/index');
 const {
   FootballStanding,
-} = require('../../models/football/competition/standing.model');
+} = require('../../../../models/football/competitions/standings/standing.model');
 
 async function updateStandings() {
   console.log('🔄 Running standings update job...');
