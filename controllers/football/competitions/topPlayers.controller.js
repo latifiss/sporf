@@ -1,4 +1,4 @@
-const TopPlayer = require('../../../models/football/competition/topPlayers.model');
+const TopPlayer = require('../../../models/football/competitions/top-players.model');
 
 exports.createOrUpdateTopPlayers = async (req, res) => {
   try {
