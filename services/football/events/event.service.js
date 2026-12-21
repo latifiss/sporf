@@ -30,8 +30,8 @@ class EventService {
     const result = await ingestEvent(matchData);
     if (result.skipped) return null;
     const event = await Match.findOne({ match_id: result.match_id }).lean();
-    if (!match) throw new Error(`Match upsert did not return a document: ${result.match_id}`);
-    return { match, created: result.created };
+    if (!event) throw new Error(`Event upsert did not return a document: ${result.match_id}`);
+    return { event, created: result.created };
   }
 
   async bulkProcessEvents(eventsArray, options = {}) {
