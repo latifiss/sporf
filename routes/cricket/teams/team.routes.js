@@ -7,7 +7,7 @@ const {
   getAllTeams,
   getTeamsByCountry,
   getTeamsByLeague,
-} = require('../../controllers/cricket/team.controller');
+} = require('../../controllers/cricket/teams/team.controller');
 
 const router = express.Router();
 
