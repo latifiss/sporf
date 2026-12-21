@@ -9,7 +9,7 @@ const {
   getStandingsByCompetitionAndSeason,
   getStandingsByType,
   getTeamStanding,
-} = require('../../../controllers/football/competitions/standings/standing.controller');
+} = require('../../../../controllers/football/competitions/standings/standing.controller');
 
 router.post('/', createStanding);
 router.put('/:id', updateStanding);
