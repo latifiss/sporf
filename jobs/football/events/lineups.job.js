@@ -1,10 +1,10 @@
 const cron = require('node-cron');
 const axios = require('axios');
-const { MatchLineup } = require('../../models/football/match/lineup.model');
+const { MatchLineup } = require('../../../models/football/events/lineups.model');
 const {
   MatchWatchList,
-} = require('../../models/football/matchWatchList.model');
-const { Match } = require('../../models/football/match.model');
+} = require('../../../models/football/events/eventWatchList.model');
+const { Match } = require('../../../models/football/events/event.model');
 
 const POLL_INTERVAL_CRON = '*/15 * * * *'; // every 15 minutes
 const LINEUP_SCRAPE_WINDOW_MINUTES = 140; // Scrape for 140 minutes after match start
