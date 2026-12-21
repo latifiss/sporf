@@ -54,6 +54,11 @@ const standingRowSchema = new mongoose.Schema(
 
 const standingsGroupSchema = new mongoose.Schema(
   {
+    kind: {
+      type: String,
+      enum: ['league', 'conference', 'division', 'group', 'cup', 'tournament', 'other'],
+      default: 'other',
+    },
     id: {
       type: String,
       required: true,
@@ -72,6 +77,11 @@ const standingsGroupSchema = new mongoose.Schema(
 
 const stageSchema = new mongoose.Schema(
   {
+    kind: {
+      type: String,
+      enum: ['regular-season', 'group', 'playoffs', 'knockout', 'final', 'other'],
+      default: 'other',
+    },
     id: {
       type: String,
       required: true,
