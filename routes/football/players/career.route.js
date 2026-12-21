@@ -9,7 +9,7 @@ const {
   getCareersByYear,
   getCareerStatsSummary,
   deleteCareer,
-} = require('../../../controllers/football/player/career.controller');
+} = require('../../../controllers/football/players/career.controller');
 
 router.post('/', createCareer);
 router.put('/:id', updateCareer);
