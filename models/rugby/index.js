@@ -4,6 +4,5 @@ module.exports = {
   players: require('./players'),
   teams: require('./teams'),
   events: require('./events'),
-  competitions: require('./competitions'),
-  venues: require('./venues')
+  competitions: require('./competitions')
 };
