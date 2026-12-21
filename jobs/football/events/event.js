@@ -1,44 +1,44 @@
 const cron = require('node-cron');
-const matchesIndex = require('../../scripts/football/matches/index');
-const { Match } = require('../../models/football/match/match.model');
+const eventesIndex = require('../../scripts/football/eventes/index');
+const { Event } = require('../../../models/football/events/eventDetails.model');
 
-async function updateMatches() {
-  console.log('🔄 Running matches update job...');
+async function updateEventes() {
+  console.log('🔄 Running eventes update job...');
 
-  for (const scraper of matchesIndex) {
+  for (const scraper of eventesIndex) {
     try {
       const data = await scraper();
 
       if (!data || !Array.isArray(data) || data.length === 0) {
-        console.warn('⚠️ Matches scraper returned no data, skipping...');
+        console.warn('⚠️ Eventes scraper returned no data, skipping...');
         continue;
       }
 
-      for (const match of data) {
-        if (!match.match_id) {
-          console.warn('⚠️ Skipping match with no match_id');
+      for (const event of data) {
+        if (!event.event_id) {
+          console.warn('⚠️ Skipping event with no event_id');
           continue;
         }
 
-        await Match.findOneAndUpdate({ match_id: match.match_id }, match, {
+        await Event.findOneAndUpdate({ event_id: event.event_id }, event, {
           upsert: true,
           new: true,
         });
       }
 
-      console.log(`✅ Updated ${data.length} matches from ${scraper.name}`);
+      console.log(`✅ Updated ${data.length} eventes from ${scraper.name}`);
     } catch (err) {
       console.error(
-        `❌ Error updating matches from ${scraper.name}: ${err.message}`
+        `❌ Error updating eventes from ${scraper.name}: ${err.message}`
       );
     }
   }
 
-  console.log('✅ All matches updated');
+  console.log('✅ All eventes updated');
 }
 
-cron.schedule('*/10 * * * *', updateMatches);
+cron.schedule('*/10 * * * *', updateEventes);
 
-console.log('⏳ Matches cron job scheduled to run every 10 minutes');
+console.log('⏳ Eventes cron job scheduled to run every 10 minutes');
 
-module.exports = updateMatches;
+module.exports = updateEventes;
