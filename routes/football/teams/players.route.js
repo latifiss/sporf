@@ -11,7 +11,7 @@ const {
   getTopPlayersByMarketValue,
   getYoungestPlayers,
   deleteTeamPlayers,
-} = require('../../../controllers/football/team/players.controller');
+} = require('../../../controllers/football/teams/players.controller');
 
 router.post('/', createTeamPlayers);
 router.put('/:id', updateTeamPlayers);
