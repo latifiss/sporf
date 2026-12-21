@@ -1,4 +1,4 @@
-const Injury = require('../../../models/football/team/injury.model');
+const Injury = require('../../../models/football/teams/injury.model');
 
 const createInjury = async (req, res) => {
   try {
