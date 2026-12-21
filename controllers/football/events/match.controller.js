@@ -1,4 +1,4 @@
-const Match = require('../../../models/football/events/event.model');
+const { Match } = require('../../../models/football/events/event.model');
 
 exports.getMatchById = async (req, res) => {
   try {
