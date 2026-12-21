@@ -1,11 +1,11 @@
 // jobs/highlightJob.js
 const cron = require('node-cron');
 const axios = require('axios');
-const Highlight = require('../../../../models/football/events/highlights/highlights.model');
+const Highlight = require('../../../models/football/highlights/highlights.model');
 const {
   MatchWatchList,
-} = require('../../../../models/football/events/eventWatchList.model');
-const { Match } = require('../../../../models/football/events/event.model');
+} = require('../../../models/football/events/eventWatchList.model');
+const { Match } = require('../../../models/football/events/event.model');
 
 const POLL_INTERVAL_CRON = '*/30 * * * *'; // every 30 minutes
 const HIGHLIGHT_DELAY_MINUTES = 150; // Start checking 150 minutes after match start
