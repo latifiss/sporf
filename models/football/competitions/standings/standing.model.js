@@ -22,6 +22,18 @@ const footballStandingSchema = new Schema({
     required: true,
     enum: ['total', 'home', 'away'],
   },
+  competition_format: {
+    type: String,
+    enum: ['league', 'cup', 'tournament', 'other'],
+    default: 'league',
+  },
+  phase_type: {
+    type: String,
+    enum: ['league', 'group', 'conference', 'division', 'round', 'other'],
+    default: 'league',
+  },
+  stage_name: { type: String, default: null, trim: true },
+  group_name: { type: String, default: null, trim: true },
   season: {
     type: String,
     required: true,
