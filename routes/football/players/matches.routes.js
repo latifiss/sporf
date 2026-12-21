@@ -10,7 +10,7 @@ const {
   getMatchesByTeam,
   getRecentMatches,
   deleteMatch,
-} = require('../../../controllers/football/player/matches.controller');
+} = require('../../../controllers/football/players/matches.controller');
 
 router.post('/', createMatch);
 router.put('/:id', updateMatch);
