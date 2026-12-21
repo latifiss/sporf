@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const playerOfTheMatchController = require('../../../controllers/football/match/playerOfTheMatch.controller');
+const playerOfTheMatchController = require('../../../controllers/football/events/playerOfTheMatch.controller');
 
 router.get(
   '/match/:match_id',
