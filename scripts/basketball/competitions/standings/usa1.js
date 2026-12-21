@@ -30,7 +30,7 @@ async function usa1() {
     // Load local teams database
     const teamsFile = path.join(
       __dirname,
-      '../../../utils/basketballteams.json'
+      '../../../../utils/basketballteams.json'
     );
 
     const teamsData = JSON.parse(fs.readFileSync(teamsFile, 'utf8'));
