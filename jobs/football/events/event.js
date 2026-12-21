@@ -2,7 +2,7 @@ const cron = require('node-cron');
 const matchesIndex = require('../../../scripts/football/matches/index');
 const Match = require('../../../models/football/events/eventDetails.model');
 
-async function updateEventes() {
+async function updateEvents() {
   console.log('🔄 Running matches update job...');
 
   for (const scraper of matchesIndex) {
@@ -37,8 +37,8 @@ async function updateEventes() {
   console.log('✅ All matches updated');
 }
 
-cron.schedule('*/10 * * * *', updateEventes);
+cron.schedule('*/10 * * * *', updateEvents);
 
 console.log('⏳ Match cron job scheduled to run every 10 minutes');
 
-module.exports = updateEventes;
+module.exports = updateEvents;
