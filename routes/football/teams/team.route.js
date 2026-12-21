@@ -9,7 +9,7 @@ const {
   getTeamsByCountry,
   getTeamByLeague,
   searchTeam,
-} = require('../../../controllers/football/team/team.controller');
+} = require('../../../controllers/football/teams/team.controller');
 
 router.post('/', createTeam);
 router.post('/multiple', createMultipleTeams);
