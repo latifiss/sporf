@@ -1,6 +1,6 @@
 const {
   FootballStanding,
-} = require('../../../models/football/competition/standing.model');
+} = require('../../../models/football/competitions/standing.model');
 
 const createStanding = async (req, res) => {
   try {
