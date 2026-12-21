@@ -8,9 +8,7 @@ module.exports = {
   'eventIncidents.model': require('./eventIncidents.model'),
   'eventWatchList.model': require('./eventWatchList.model'),
   'graph.model': require('./graph.model'),
-  'highlights.model': require('./highlights.model'),
   'lineups.model': require('./lineups.model'),
   'playerOfTheMatch.model': require('./playerOfTheMatch.model'),
-  'statistics.model': require('./statistics.model'),
-  'tv.model': require('./tv.model')
+  'statistics.model': require('./statistics.model')
 };

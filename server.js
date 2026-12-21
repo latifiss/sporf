@@ -10,13 +10,14 @@ let server;
 let shuttingDown = false;
 
 function startBackgroundJobs() {
-  require('./jobs/football/matches.job');
-  require('./jobs/football/liveMatches.job');
-  require('./jobs/football/lineups.job');
-  require('./jobs/football/incidents.job');
-  require('./jobs/football/statistics.job');
-  require('./jobs/football/tv.job');
-  require('./jobs/football/highlight.job');
+  require('./jobs/football/events/events.job');
+  require('./jobs/football/events/liveevents.job');
+  require('./jobs/football/events/lineups.job');
+  require('./jobs/football/events/incidents.job');
+  require('./jobs/football/events/statistics.job');
+  require('./jobs/football/tv/tv.job');
+  require('./jobs/football/highlights/highlight.job');
+  require('./jobs/football/competitions/standings/standings.job');
 }
 
 async function shutdown(signal, exitCode = 0) {

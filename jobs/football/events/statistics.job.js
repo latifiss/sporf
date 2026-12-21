@@ -1,11 +1,11 @@
 // jobs/statistics.job.js
 const cron = require('node-cron');
 const axios = require('axios');
-const { matchStats } = require('../../models/football/stats.model');
+const { matchStats } = require('../../../models/football/stats.model');
 const {
   MatchWatchList,
-} = require('../../models/football/matchWatchList.model');
-const { Match } = require('../../models/football/match.model');
+} = require('../../../models/football/events/eventWatchList.model');
+const { Match } = require('../../../models/football/events/event.model');
 
 const POLL_INTERVAL_CRON = '* * * * *'; // every minute
 const NOW = () => Math.floor(Date.now() / 1000);
