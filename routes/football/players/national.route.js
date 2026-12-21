@@ -8,7 +8,7 @@ const {
   getTopScorers,
   getMostCapped,
   deleteNational,
-} = require('../../../controllers/football/player/national.controller');
+} = require('../../../controllers/football/players/national.controller');
 
 router.post('/', createNational);
 router.put('/:id', updateNational);
