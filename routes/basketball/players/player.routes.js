@@ -10,7 +10,7 @@ const {
   getPlayersByCountry,
   searchPlayers,
   deletePlayer,
-} = require('../../controllers/basketball/player.controller');
+} = require('../../controllers/basketball/players/player.controller');
 
 const router = express.Router();
 
