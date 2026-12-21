@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const matchController = require('../../../controllers/football/match.controller');
+const matchController = require('../../../controllers/football/events/match.controller');
 
 router.post('/batch', matchController.getMatchesByIds);
 router.post('/', matchController.upsertMatch);
