@@ -1,5 +1,5 @@
 const cron = require('node-cron');
-const eventsIndex = require('../../../scripts/football/events');
+const eventsIndex = require('../../../scripts/football/matches/index');
 const { mapWithConcurrency } = require('../../../utils/asyncPool');
 const { ingestEvent } = require('../../../ingestion/football/events/eventIngestion.service');
 
@@ -21,7 +21,7 @@ async function runScrapersOnce() {
         console.error(JSON.stringify({ level: 'error', event: 'football_event_scraper_failed', message: error.message }));
         return;
       }
-      if (!Array.isArray(data?.events) || !data.events.length) return;
+      if (!Array.isArray(data?.matches) || !data.matches.length) return;
       totals.received += data.events.length;
       await mapWithConcurrency(data.events, EVENT_CONCURRENCY, async (raw) => {
         try {
@@ -31,7 +31,7 @@ async function runScrapersOnce() {
           else totals.updated += 1;
         } catch (error) {
           totals.failed += 1;
-          console.error(JSON.stringify({ level: 'error', event: 'football_event_persist_failed', eventId: raw?.event_id ?? raw?.event_id ?? null, message: error.message }));
+          console.error(JSON.stringify({ level: 'error', event: 'football_event_persist_failed', eventId: raw?.match_id ?? raw?.event_id ?? null, message: error.message }));
         }
       });
     });
