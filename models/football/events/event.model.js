@@ -168,6 +168,6 @@ matchSchema.index({ startTimestamp: -1 });
 matchSchema.index({ status_type: 1, startTimestamp: 1 });
 matchSchema.index({ competition_id: 1, startTimestamp: -1 });
 
-module.exports = {
-  Match: mongoose.model('Match', matchSchema),
-};
+const Event = mongoose.models.Match || mongoose.model('Match', matchSchema);
+
+module.exports = { Event, Match: Event };
