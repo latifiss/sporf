@@ -8,7 +8,7 @@ const {
   getAllCompetitions,
   getCompetitionsByCountry,
   getCompetitionsBySport,
-} = require('../../controllers/basketball/competition/competition.controller');
+} = require('../../controllers/basketball/competitions/competition.controller');
 
 router.post('/', createCompetition);
 router.post('/multiple', createMultipleCompetitions);
