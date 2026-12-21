@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const rugbyPlayerController = require('../../controllers/rugby/player.controller');
+const rugbyPlayerController = require('../../controllers/rugby/players/player.controller');
 
 router.post('/', rugbyPlayerController.createPlayer);
 router.post('/bulk', rugbyPlayerController.createMultiplePlayers);
