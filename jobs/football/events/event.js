@@ -1,11 +1,11 @@
 const cron = require('node-cron');
-const eventesIndex = require('../../scripts/football/eventes/index');
-const { Event } = require('../../../models/football/events/eventDetails.model');
+const matchesIndex = require('../../scripts/football/matches/index');
+const { Event } = require('../../../models/football/matchs/matchDetails.model');
 
 async function updateEventes() {
-  console.log('🔄 Running eventes update job...');
+  console.log('🔄 Running matches update job...');
 
-  for (const scraper of eventesIndex) {
+  for (const scraper of matchesIndex) {
     try {
       const data = await scraper();
 
@@ -14,27 +14,27 @@ async function updateEventes() {
         continue;
       }
 
-      for (const event of data) {
-        if (!event.event_id) {
-          console.warn('⚠️ Skipping event with no event_id');
+      for (const match of data) {
+        if (!match.match_id) {
+          console.warn('⚠️ Skipping match with no match_id');
           continue;
         }
 
-        await Event.findOneAndUpdate({ event_id: event.event_id }, event, {
+        await Event.findOneAndUpdate({ match_id: match.match_id }, match, {
           upsert: true,
           new: true,
         });
       }
 
-      console.log(`✅ Updated ${data.length} eventes from ${scraper.name}`);
+      console.log(`✅ Updated ${data.length} matches from ${scraper.name}`);
     } catch (err) {
       console.error(
-        `❌ Error updating eventes from ${scraper.name}: ${err.message}`
+        `❌ Error updating matches from ${scraper.name}: ${err.message}`
       );
     }
   }
 
-  console.log('✅ All eventes updated');
+  console.log('✅ All matches updated');
 }
 
 cron.schedule('*/10 * * * *', updateEventes);
