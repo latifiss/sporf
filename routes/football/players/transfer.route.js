@@ -9,7 +9,7 @@ const {
   getTransfersByYear,
   getTransferSummary,
   deleteTransfer,
-} = require('../../../controllers/football/player/transfer.controller');
+} = require('../../../controllers/football/players/transfer.controller');
 
 router.post('/', createTransfer);
 router.put('/:id', updateTransfer);
