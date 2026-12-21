@@ -1,4 +1,4 @@
-const Incidents = require('../../../models/football/match/incidents.model');
+const Incidents = require('../../../models/football/events/eventIncidents.detail.model');
 
 exports.getIncidentsByMatchId = async (req, res) => {
   try {
