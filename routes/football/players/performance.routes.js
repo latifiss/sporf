@@ -20,7 +20,7 @@ const {
   getCombinedStats,
   getCombinedStatsByCompetition,
   bulkUpdatePlayerStats,
-} = require('../../controllers/football/performance.controller');
+} = require('../../controllers/football/players/performance.controller');
 
 router.post('/', createPlayerStats);
 router.post('/multiple', createMultiplePlayerStats);

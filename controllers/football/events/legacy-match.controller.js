@@ -1,4 +1,4 @@
-const { Match } = require('../../models/football/match.model');
+const { Match } = require('../../../models/football/events/event.model');
 
 const convertDateToTimestampRange = (dateString) => {
   const startDate = new Date(`${dateString}T00:00:00.000Z`);

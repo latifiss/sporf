@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const mediaController = require('../../controllers/football/media.controller');
+const mediaController = require('../../controllers/football/highlights/media.controller');
 
 router.get('/', mediaController.getAllMedia);
 router.get('/key-highlights', mediaController.getKeyHighlights);

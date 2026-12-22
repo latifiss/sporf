@@ -26,7 +26,7 @@ const {
   getTeamMatchesFixtures,
   getTeamMatchesResults,
   getLastNumberMatches,
-} = require('../../controllers/football/match.controller');
+} = require('../../controllers/football/events/legacy-match.controller');
 
 router.post('/', createMatch);
 router.put('/:id', updateMatch);
