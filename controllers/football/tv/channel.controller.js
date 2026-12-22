@@ -1,7 +1,7 @@
 const {
   Channel,
   EventChannel,
-} = require('../../models/football/channel.model');
+} = require('../../models/football/tv/channel.model');
 
 const createChannel = async (req, res) => {
   try {
