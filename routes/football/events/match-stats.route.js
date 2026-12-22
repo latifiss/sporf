@@ -8,7 +8,7 @@ const {
   compareMatchStats,
   getTeamSeasonStats,
   deleteMatchStats,
-} = require('../../controllers/football/events/match-stats.controller');
+} = require('../../../controllers/football/events/match-stats.controller');
 
 router.post('/', createMatchStats);
 router.put('/:matchId', updateMatchStats);
