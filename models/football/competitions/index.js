@@ -3,6 +3,6 @@
 module.exports = {
   'competition.model': require('./competition.model'),
   'standing.model': require('./standings/standing.model'),
-  'top-players.model': require('./top-players.model'),
+  topScorers: require('./top-scorers'),
   'transfers.model': require('./transfers.model')
 };
