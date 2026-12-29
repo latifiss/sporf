@@ -62,6 +62,6 @@ const TopPlayerSchema = new mongoose.Schema(
 
 TopPlayerSchema.index({ competition_id: 1, season_year: 1, category: 1 });
 
-const TopPlayer = mongoose.model('TopPlayer', TopPlayerSchema);
+const TopPlayer = mongoose.models.TopPlayer || mongoose.model('TopPlayer', TopPlayerSchema);
 
 module.exports = TopPlayer;
