@@ -92,6 +92,7 @@ matchSchema.index({ 'events.startTimestamp': -1 });
 matchSchema.index({ 'events.tournament.id': 1, 'events.startTimestamp': -1 });
 matchSchema.index({ 'events.tournament.name': 1 });
 
-const Match = mongoose.model('Match', matchSchema);
+const PlayerMatch = mongoose.models.PlayerMatch ||
+  mongoose.model('PlayerMatch', matchSchema, 'matches');
 
-module.exports = Match;
+module.exports = PlayerMatch;
