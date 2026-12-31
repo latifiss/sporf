@@ -63,6 +63,7 @@ const matchSchema = new Schema(
     player_id: {
       type: String,
       required: true,
+      unique: true,
       index: true,
     },
     events: [eventSchema],
@@ -88,6 +89,7 @@ const matchSchema = new Schema(
 );
 
 matchSchema.index({ 'events.startTimestamp': -1 });
+matchSchema.index({ 'events.tournament.id': 1, 'events.startTimestamp': -1 });
 matchSchema.index({ 'events.tournament.name': 1 });
 
 const Match = mongoose.model('Match', matchSchema);
