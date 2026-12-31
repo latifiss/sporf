@@ -29,11 +29,12 @@ const submitAnswer = async (req, res) => {
       const passed = req.body.passed === true;
       const correctAnswers = [question.correct_answer, ...question.accepted_answers].filter(Boolean).map(normalize);
       const isCorrect = !passed && correctAnswers.includes(normalize(answer));
+      const hasPointsOverride = req.body.points_awarded !== undefined && req.body.points_awarded !== null && Number.isFinite(Number(req.body.points_awarded));
       let points = passed ? Number(round.scoring.pass_points || 0)
         : isCorrect ? Number(question.points ?? round.scoring.correct_points ?? 0)
           : -Math.abs(Number(question.penalty_points ?? round.scoring.incorrect_points ?? 0));
-      if (Number.isFinite(Number(req.body.points_awarded))) points = Number(req.body.points_awarded);
-      if (isCorrect && question.type === 'riddle' && clue_reached && !Number.isFinite(Number(req.body.points_awarded))) {
+      if (hasPointsOverride) points = Number(req.body.points_awarded);
+      if (isCorrect && question.type === 'riddle' && clue_reached && !hasPointsOverride) {
         const clue = question.clues.find(item => item.sequence === Number(clue_reached)) ||
           round.scoring.clue_points.find(item => item.clue === Number(clue_reached));
         if (clue) points = clue.points;
