@@ -26,6 +26,8 @@ const submitAnswer = async (req, res) => {
       const participant = event.participants.find(item => String(item.school) === String(schoolId));
       if (!participant) throw new Error('The school is not a participant in this contest');
       if (event.status === 'completed' || event.status === 'cancelled') throw new Error('This contest no longer accepts answers');
+      if (question.answers.some(item => String(item.school) === String(schoolId))) { const error = new Error('This school has already answered this question'); error.status = 409; throw error; }
+      if (question.type === 'speed_race' && question.answers.some(item => item.is_correct)) { const error = new Error('This speed-race question has already been answered correctly'); error.status = 409; throw error; }
       const passed = req.body.passed === true;
       const correctAnswers = [question.correct_answer, ...question.accepted_answers].filter(Boolean).map(normalize);
       const isCorrect = !passed && correctAnswers.includes(normalize(answer));
@@ -39,7 +41,7 @@ const submitAnswer = async (req, res) => {
           round.scoring.clue_points.find(item => item.clue === Number(clue_reached));
         if (clue) points = clue.points;
       }
-      question.answers.push({ school: schoolId, answer, is_correct: isCorrect, points_awarded: points, response_time_ms, clue_reached, answered_at: new Date() });
+      question.answers.push({ school: schoolId, answer, is_correct: isCorrect, points_awarded: points, response_time_ms, clue_reached, was_buzzed: question.type === 'speed_race' && req.body.was_buzzed !== false, answered_at: new Date() });
       question.status = 'answered';
       await question.save({ session });
       let score = round.scores.find(item => String(item.school) === String(schoolId));
