@@ -18,7 +18,7 @@ const eventChannelDirectoryRouter = require('./routes/football/events/channel-di
 const eventTopPlayersRouter = require('./routes/football/events/top-player.routes');
 const lineupRouter = require('./routes/football/events/lineups.route');
 const playerRouter = require('./routes/football/players/player.route');
-const matchStatsRouter = require('./routes/football/events/match-stats.route');
+const matchStatsRouter = require('./routes/football/events/statistics.routes');
 const rugbyTeamRouter = require('./routes/rugby/teams/team.routes');
 const rugbyCompetitionRouter = require('./routes/rugby/competitions/competition.routes');
 const rugbyPlayerRouter = require('./routes/rugby/players/player.routes');
@@ -86,7 +86,8 @@ app.use('/api/events/channel-directory', eventChannelDirectoryRouter);
 app.use('/api/events/top-players', eventTopPlayersRouter);
 app.use('/api/lineup', lineupRouter);
 app.use('/api/player', playerRouter);
-app.use('/api/match-stats', matchStatsRouter);
+app.use('/api/events/statistics', matchStatsRouter);
+app.use('/api/match-stats', matchStatsRouter); // Backward-compatible alias.
 app.use('/api/rugby/team', rugbyTeamRouter);
 app.use('/api/rugby/competition', rugbyCompetitionRouter);
 app.use('/api/rugby/player', rugbyPlayerRouter);

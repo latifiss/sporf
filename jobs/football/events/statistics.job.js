@@ -1,10 +1,10 @@
 // jobs/statistics.job.js
 const cron = require('node-cron');
 const axios = require('axios');
-const { matchStats } = require('../../../models/football/stats.model');
+const { matchStats } = require('../../../models/football/events/statistics.model');
 const {
   MatchWatchList,
-} = require('../../../models/football/events/eventWatchList.model');
+} = require('../../../models/football/watchlist/event-watchlist.model');
 const { Match } = require('../../../models/football/events/event.model');
 
 const POLL_INTERVAL_CRON = '* * * * *'; // every minute
@@ -25,40 +25,34 @@ const keyMap = {
 };
 
 // --- Normalize API stats into DB format ---
-function normalizeStats(apiResponse, matchId) {
+function normalizeStats(apiResponse, match) {
   if (!apiResponse?.data?.statistics) return null;
-
-  const allPeriod = apiResponse.data.statistics.find((p) => p.period === 'ALL');
+  const allPeriod = apiResponse.data.statistics.find((period) => period.period === 'ALL');
   if (!allPeriod) return null;
 
-  const defaultStats = {
-    possession: null,
-    total_shots: null,
-    shots_on_target: null,
-    shots_off_target: null,
-    passes: null,
-    fouls: null,
-    yellow_cards: null,
-    red_cards: null,
-    offsides: null,
-    corners: null,
+  const home = {
+    team_id: match.home_team_id,
+    team_name: match.home_team_name,
+    possession: 0, total_shots: 0, shots_on_target: 0, shots_off_target: 0,
+    passes: 0, fouls: 0, yellow_cards: 0, red_cards: 0, offsides: 0, corners: 0,
   };
-
-  const foundStats = {};
+  const away = {
+    team_id: match.away_team_id,
+    team_name: match.away_team_name,
+    possession: 0, total_shots: 0, shots_on_target: 0, shots_off_target: 0,
+    passes: 0, fouls: 0, yellow_cards: 0, red_cards: 0, offsides: 0, corners: 0,
+  };
 
   allPeriod.groups.forEach((group) => {
     group.statisticsItems.forEach((item) => {
       const key = keyMap[item.fields];
-      if (key) {
-        foundStats[key] = {
-          home_team_value: Number(item.homeValue ?? 0),
-          away_team_value: Number(item.awayValue ?? 0),
-        };
-      }
+      if (!key) return;
+      home[key] = Number(item.homeValue ?? 0);
+      away[key] = Number(item.awayValue ?? 0);
     });
   });
 
-  return { match_id: matchId, ...defaultStats, ...foundStats };
+  return { match_id: match.match_id, home_team: home, away_team: away };
 }
 
 // --- Fetch + save stats for one match ---
@@ -69,7 +63,7 @@ async function fetchAndSaveStatistics(match) {
     )}/home/${match.home_team_id}/away/${match.away_team_id}/statistics`;
 
     const res = await axios.get(url, { timeout: 10_000 });
-    const formatted = normalizeStats(res.data, match.match_id);
+    const formatted = normalizeStats(res.data, match);
     if (!formatted) return;
 
     await matchStats.findOneAndUpdate(

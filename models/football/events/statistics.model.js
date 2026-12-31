@@ -1,6 +1,22 @@
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
+
+const teamStatisticsSchema = new Schema({
+  team_id: { type: Schema.Types.Mixed, default: null },
+  team_name: { type: String, default: '' },
+  possession: { type: Number, default: 0 },
+  total_shots: { type: Number, default: 0 },
+  shots_on_target: { type: Number, default: 0 },
+  shots_off_target: { type: Number, default: 0 },
+  passes: { type: Number, default: 0 },
+  fouls: { type: Number, default: 0 },
+  yellow_cards: { type: Number, default: 0 },
+  red_cards: { type: Number, default: 0 },
+  offsides: { type: Number, default: 0 },
+  corners: { type: Number, default: 0 },
+}, { _id: false });
+
 const statisticsItemSchema = new Schema({
   name: {
     type: String,
@@ -67,15 +83,13 @@ const matchStatisticsSchema = new Schema({
     required: true,
     trim: true,
   },
-  statistics: {
-    type: [periodStatisticsSchema],
-    required: true,
-  },
-});
+  statistics: { type: [periodStatisticsSchema], default: [] },
+  home_team: { type: teamStatisticsSchema, default: null },
+  away_team: { type: teamStatisticsSchema, default: null },
+}, { collection: 'matchstatistics', timestamps: true });
 
-const MatchStatistics = mongoose.model(
-  'MatchStatistics',
-  matchStatisticsSchema
-);
+const MatchStatistics = mongoose.models.MatchStatistics || mongoose.model('MatchStatistics', matchStatisticsSchema, 'matchstatistics');
 
 module.exports = MatchStatistics;
+module.exports.MatchStatistics = MatchStatistics;
+module.exports.matchStats = MatchStatistics;
