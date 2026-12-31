@@ -1,6 +1,7 @@
 'use strict';
 const Result = require('../../../models/nsmq/results/result.model');
 const Event = require('../../../models/nsmq/events/event.model');
+const Round = require('../../../models/nsmq/rounds/round.model');
 const { createResourceController } = require('../shared/resource.controller');
 const base = createResourceController(Result, {
   searchable: ['stage', 'type'],
@@ -29,12 +30,13 @@ const finalizeEventResult = async (req, res) => {
   try {
     const event = await Event.findById(req.params.eventId).populate('participants.school');
     if (!event) return res.status(404).json({ success: false, error: 'Event not found' });
+    const rounds = await Round.find({ event: event._id }).sort({ sequence: 1 }).lean();
     const ranked = [...event.participants].sort((a, b) => b.final_score - a.final_score);
     const tie = ranked.length > 1 && ranked[0].final_score === ranked[1].final_score;
     const resultSchools = ranked.map((item, index) => ({
       school: item.school._id, total_points: item.final_score, position: index + 1,
       qualified: !tie && index === 0,
-      round_breakdown: []
+      round_breakdown: rounds.map(round => ({ round: round._id, round_name: round.name, points: round.scores.find(score => String(score.school) === String(item.school._id))?.points || 0 }))
     }));
     const result = await Result.findOneAndUpdate({ event: event._id }, {
       event: event._id, season_year: event.season_year, type: event.type, stage: event.stage_name || event.stage,
