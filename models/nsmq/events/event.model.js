@@ -32,7 +32,10 @@ const eventSchema = new mongoose.Schema({
   status: { type: String, enum: ['scheduled', 'live', 'completed', 'postponed', 'cancelled'], default: 'scheduled', index: true },
   quiz_mistress: { type: String, trim: true },
   host: { type: String, trim: true },
-  participants: { type: [participantSchema], validate: v => v.length >= 2 && v.length <= 4 },
+  participants: { type: [participantSchema], validate: [
+    { validator: v => v.length >= 2 && v.length <= 4, message: 'A contest must have between two and four participating schools.' },
+    { validator: v => new Set(v.map(item => String(item.school))).size === v.length, message: 'A school may only appear once in a contest.' }
+  ] },
   rounds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'NSMQRound' }],
   winner: { type: mongoose.Schema.Types.ObjectId, ref: 'NSMQSchool', default: null },
   notes: { type: String, trim: true, default: '' },
