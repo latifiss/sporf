@@ -8,41 +8,35 @@ const pagination = (query) => {
   return { page, limit, skip: (page - 1) * limit };
 };
 const competitionFilter = (id) => {
-  if (/^\d+$/.test(String(id))) return { competition_id: Number(id) };
-  if (mongoose.isValidObjectId(id)) return { _id: id };
-  return { slug: id };
+  let identity;
+  if (/^\d+$/.test(String(id))) identity = { competition_id: Number(id) };
+  else if (mongoose.isValidObjectId(id)) identity = { _id: id };
+  else identity = { slug: id };
+  return { ...identity, sport_slug: 'basketball' };
 };
 
+// The legacy competitions collection is shared with football. Always scope
+// basketball reads and writes so one sport cannot expose or mutate another.
 const createCompetition = async (req, res) => {
   try {
     const competition = await BasketballCompetition.create({
-      ...req.body,
-      sport_name: 'Basketball',
-      sport_slug: 'basketball'
+      ...req.body, sport_name: 'Basketball', sport_slug: 'basketball'
     });
     return res.status(201).json({ success: true, data: competition });
   } catch (error) {
     return res.status(400).json({ success: false, error: error.message });
   }
 };
-
 const createMultipleCompetitions = async (req, res) => {
   try {
-    if (!Array.isArray(req.body) || !req.body.length) {
-      return res.status(400).json({ success: false, error: 'Request body must be a non-empty array' });
-    }
-    const documents = req.body.map((item) => ({
-      ...item,
-      sport_name: 'Basketball',
-      sport_slug: 'basketball'
-    }));
+    if (!Array.isArray(req.body) || !req.body.length) return res.status(400).json({ success: false, error: 'Request body must be a non-empty array' });
+    const documents = req.body.map((item) => ({ ...item, sport_name: 'Basketball', sport_slug: 'basketball' }));
     const competitions = await BasketballCompetition.insertMany(documents, { ordered: false });
     return res.status(201).json({ success: true, count: competitions.length, data: competitions });
   } catch (error) {
     return res.status(400).json({ success: false, error: error.message });
   }
 };
-
 const updateCompetition = async (req, res) => {
   try {
     const competition = await BasketballCompetition.findOneAndUpdate(
@@ -56,7 +50,6 @@ const updateCompetition = async (req, res) => {
     return res.status(400).json({ success: false, error: error.message });
   }
 };
-
 const getSingleCompetition = async (req, res) => {
   try {
     const competition = await BasketballCompetition.findOne(competitionFilter(req.params.id));
@@ -66,7 +59,6 @@ const getSingleCompetition = async (req, res) => {
     return res.status(400).json({ success: false, error: error.message });
   }
 };
-
 const getAllCompetitions = async (req, res) => {
   try {
     const { page, limit, skip } = pagination(req.query);
@@ -83,7 +75,6 @@ const getAllCompetitions = async (req, res) => {
     return res.status(500).json({ success: false, error: error.message });
   }
 };
-
 const getCompetitionsByCountry = async (req, res) => {
   try {
     const competitions = await BasketballCompetition.find({
@@ -95,18 +86,15 @@ const getCompetitionsByCountry = async (req, res) => {
     return res.status(400).json({ success: false, error: error.message });
   }
 };
-
 const getCompetitionsBySport = async (req, res) => {
   try {
-    const requestedSport = req.params.sport.toLowerCase();
-    if (requestedSport !== 'basketball') return res.json({ success: true, count: 0, data: [] });
+    if (req.params.sport.toLowerCase() !== 'basketball') return res.json({ success: true, count: 0, data: [] });
     const competitions = await BasketballCompetition.find({ sport_slug: 'basketball' }).sort({ name: 1 }).lean();
     return res.json({ success: true, count: competitions.length, data: competitions });
   } catch (error) {
     return res.status(400).json({ success: false, error: error.message });
   }
 };
-
 const searchCompetitions = async (req, res) => {
   try {
     const { page, limit, skip } = pagination(req.query);
@@ -128,7 +116,6 @@ const searchCompetitions = async (req, res) => {
     return res.status(400).json({ success: false, error: error.message });
   }
 };
-
 const searchCompetitionsAdvanced = async (req, res) => {
   try {
     const { page, limit, skip } = pagination(req.query);
@@ -149,24 +136,19 @@ const searchCompetitionsAdvanced = async (req, res) => {
     return res.status(400).json({ success: false, error: error.message });
   }
 };
-
 const getCompetitionStats = async (req, res) => {
   try {
     const [summary] = await BasketballCompetition.aggregate([
       { $match: { sport_slug: 'basketball' } },
       { $group: {
-        _id: null,
-        totalCompetitions: { $sum: 1 },
+        _id: null, totalCompetitions: { $sum: 1 },
         countries: { $addToSet: '$country_name' },
-        formats: { $addToSet: '$format' },
-        genders: { $addToSet: '$gender' }
+        formats: { $addToSet: '$format' }, genders: { $addToSet: '$gender' }
       } },
       { $project: {
-        _id: 0,
-        totalCompetitions: 1,
+        _id: 0, totalCompetitions: 1,
         totalCountries: { $size: '$countries' },
-        totalFormats: { $size: '$formats' },
-        totalGenders: { $size: '$genders' }
+        totalFormats: { $size: '$formats' }, totalGenders: { $size: '$genders' }
       } }
     ]);
     return res.json({ success: true, data: summary || { totalCompetitions: 0, totalCountries: 0, totalFormats: 0, totalGenders: 0 } });

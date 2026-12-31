@@ -84,8 +84,12 @@ app.use('/api/player', playerRouter);
 app.use('/api/events/statistics', matchStatsRouter);
 app.use('/api/match-stats', matchStatsRouter); // Backward-compatible alias.
 
-app.use('/api/basketball/competitions', basketballCompetitionRouter);
+// Basketball routes are mounted from specific to general so /standings is
+// never consumed by the competition identifier route.
 app.use('/api/basketball/competitions/standings', basketballStandingRouter);
+app.use('/api/basketball/competitions', basketballCompetitionRouter);
+app.use('/api/basketball/competition/competitions', basketballCompetitionRouter); // Original nested competition URLs.
+app.use('/api/basketball/competition', basketballCompetitionRouter); // Clean legacy alias.
 app.use('/api/basketball/standing', basketballStandingRouter); // Backward-compatible alias.
 app.use('/api/basketball/events', basketballEventStatisticsRouter);
 app.use('/api/basketball/teams', basketballTeamRouter);

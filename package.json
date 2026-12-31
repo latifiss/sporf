@@ -10,20 +10,11 @@
     "test": "node --test",
     "test:watch": "node --test --watch",
     "migrate:football-statistics": "node scripts/migrations/football-event-statistics.js",
-    "migrate:football-top-players": "node scripts/migrations/football-top-players.js"
+    "migrate:football-top-players": "node scripts/migrations/football-top-players.js",
+    "migrate:basketball-player-index": "node scripts/migrations/basketball-player-team-index.js"
   },
-  "engines": {
-    "node": ">=20"
-  },
-  "keywords": [
-    "sports",
-    "sports-data",
-    "api",
-    "football",
-    "basketball",
-    "cricket",
-    "rugby"
-  ],
+  "engines": { "node": ">=20" },
+  "keywords": ["sports", "sports-data", "api", "football", "basketball", "cricket", "rugby"],
   "license": "UNLICENSED",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.864.0",
