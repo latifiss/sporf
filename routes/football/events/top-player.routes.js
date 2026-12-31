@@ -3,15 +3,15 @@ const router = express.Router();
 const topPlayerController = require('../../../controllers/football/events/top-player.controller');
 
 // General event player rankings and performance statistics.
-router.get('/match/:match_id', topPlayerController.getBestPlayersByMatchId);
-router.post('/batch', topPlayerController.getBestPlayersByMatchIds);
-router.post('/', topPlayerController.upsertBestPlayers);
-router.post('/create', topPlayerController.createBestPlayers);
-router.put('/match/:match_id', topPlayerController.updateBestPlayers);
-router.delete('/match/:match_id', topPlayerController.deleteBestPlayers);
+router.get('/match/:match_id', topPlayerController.getTopPlayersByMatchId);
+router.post('/batch', topPlayerController.getTopPlayersByMatchIds);
+router.post('/', topPlayerController.upsertTopPlayers);
+router.post('/create', topPlayerController.createTopPlayers);
+router.put('/match/:match_id', topPlayerController.updateTopPlayers);
+router.delete('/match/:match_id', topPlayerController.deleteTopPlayers);
 router.get('/top-performers', topPlayerController.getTopPerformers);
 router.get('/player/:player_id', topPlayerController.getPlayerPerformances);
-router.post('/bulk', topPlayerController.bulkUpsertBestPlayers);
+router.post('/bulk', topPlayerController.bulkUpsertTopPlayers);
 
 // Player of the Match is a ranking/recognition type within top-player.
 router.get('/player-of-the-match/match/:match_id', topPlayerController.getPlayerOfTheMatchByMatchId);
