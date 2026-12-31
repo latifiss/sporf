@@ -285,18 +285,31 @@ async function bulkUpsertPlayersOfTheMatch(req, res) {
   try {
     const { records } = req.body;
     if (!Array.isArray(records)) return res.status(400).json({ code: 0, data: null, message: 'records must be an array' });
-    const operations = records.filter((record) => record.match_id).map((record) => {
-      const category = buildPotmCategory(record);
-      return {
-        updateOne: {
-          filter: { match_id: String(record.match_id) },
-          update: { $set: { match_id: String(record.match_id), categories: [category] } },
-          upsert: true,
-        },
-      };
-    });
-    const result = operations.length ? await TopPlayer.bulkWrite(operations, { ordered: false }) : null;
-    return respond(res, { result, processed: operations.length, rejected: records.length - operations.length }, 'Player of the Match bulk upsert completed');
+
+    const results = [];
+    const errors = [];
+    for (const item of records) {
+      try {
+        if (!item.match_id) throw new TypeError('match_id is required');
+        const category = buildPotmCategory(item);
+        let record = await TopPlayer.findOne({ match_id: String(item.match_id) });
+        if (!record) record = new TopPlayer({ match_id: String(item.match_id), categories: [] });
+        const index = record.categories.findIndex((entry) => entry.category === POTM_CATEGORY);
+        if (index >= 0) record.categories[index] = category;
+        else record.categories.push(category);
+        await record.save();
+        results.push({ match_id: String(item.match_id), success: true });
+      } catch (error) {
+        errors.push({ match_id: item?.match_id || null, error: error.message });
+      }
+    }
+
+    return respond(res, {
+      processed: results.length,
+      failed: errors.length,
+      results,
+      errors,
+    }, 'Player of the Match bulk upsert completed');
   } catch (error) { return fail(res, error, 'Error bulk-upserting Players of the Match'); }
 }
 
