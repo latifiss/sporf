@@ -5,6 +5,7 @@ const router = express.Router();
 router.post('/event/:eventId/finalize', controller.finalizeEventResult);
 router.post('/batch', controller.createMany);
 router.post('/', controller.create);
+router.get('/event/:eventId', controller.getEventResult);
 router.get('/leaderboard', controller.getLeaderboard);
 router.get('/top-runners-up', controller.getTopRunnersUp);
 router.get('/', controller.getAll);
