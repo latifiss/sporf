@@ -8,9 +8,15 @@ async function migrateBasketballPlayerTeamIndex() {
   if (!uri) throw new Error('MONGODB_URI is required');
 
   await mongoose.connect(uri);
-  const collection = mongoose.connection.db.collection('basketballplayers');
-  const indexes = await collection.indexes();
+  const db = mongoose.connection.db;
+  const existingCollection = await db.listCollections({ name: 'basketballplayers' }).toArray();
+  if (!existingCollection.length) {
+    console.info('basketballplayers collection does not exist yet; no index migration is needed.');
+    return;
+  }
 
+  const collection = db.collection('basketballplayers');
+  const indexes = await collection.indexes();
   const legacyUniqueTeamIndex = indexes.find((index) =>
     index.unique === true &&
     Object.keys(index.key || {}).length === 1 &&

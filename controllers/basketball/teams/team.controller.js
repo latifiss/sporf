@@ -1,4 +1,9 @@
+const mongoose = require('mongoose');
 const BasketballTeam = require('../../../models/basketball/teams/team.model');
+
+const teamFilter = (id) => mongoose.isValidObjectId(id)
+  ? { _id: id }
+  : { team_id: id };
 
 const createTeam = async (req, res) => {
   try {
@@ -19,7 +24,7 @@ const createMultipleTeams = async (req, res) => {
 };
 const updateTeam = async (req, res) => {
   try {
-    const team = await BasketballTeam.findOneAndUpdate({ team_id: req.params.id }, req.body, { new: true, runValidators: true });
+    const team = await BasketballTeam.findOneAndUpdate(teamFilter(req.params.id), req.body, { new: true, runValidators: true });
     if (!team) return res.status(404).json({ success: false, error: 'Team not found' });
     return res.json({ success: true, data: team });
   } catch (error) {
@@ -28,7 +33,7 @@ const updateTeam = async (req, res) => {
 };
 const getSingleTeam = async (req, res) => {
   try {
-    const team = await BasketballTeam.findOne({ team_id: req.params.id });
+    const team = await BasketballTeam.findOne(teamFilter(req.params.id));
     if (!team) return res.status(404).json({ success: false, error: 'Team not found' });
     return res.json({ success: true, data: team });
   } catch (error) {
