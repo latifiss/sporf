@@ -11,12 +11,12 @@ let shuttingDown = false;
 
 function startBackgroundJobs() {
   require('./jobs/football/events/events.job');
-  require('./jobs/football/events/liveevents.job');
+  require('./jobs/football/watchlist/liveevents.job');
   require('./jobs/football/events/lineups.job');
   require('./jobs/football/events/incidents.job');
   require('./jobs/football/events/statistics.job');
-  require('./jobs/football/tv/tv.job');
-  require('./jobs/football/highlights/highlight.job');
+  require('./jobs/football/events/channels.job');
+  require('./jobs/football/events/highlights.job');
   require('./jobs/football/competitions/standings/standings.job');
 }
 
