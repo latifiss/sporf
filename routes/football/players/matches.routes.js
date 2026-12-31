@@ -1,25 +1,15 @@
 const express = require('express');
 const router = express.Router();
-const {
-  createMatch,
-  updateMatch,
-  getMatchesByPlayerId,
-  getAllMatches,
-  getMatchStatsSummary,
-  getMatchesByTournament,
-  getMatchesByTeam,
-  getRecentMatches,
-  deleteMatch,
-} = require('../../../controllers/football/players/matches.controller');
+const match = require('../../../controllers/football/players/matches.controller');
 
-router.post('/', createMatch);
-router.put('/:id', updateMatch);
-router.delete('/:id', deleteMatch);
-router.get('/player/:playerId', getMatchesByPlayerId);
-router.get('/', getAllMatches);
-router.get('/stats/:playerId', getMatchStatsSummary);
-router.get('/tournament/:playerId/:tournamentName', getMatchesByTournament);
-router.get('/team/:playerId/:teamId', getMatchesByTeam);
-router.get('/recent/:playerId', getRecentMatches);
+router.post('/', match.createMatch);
+router.get('/', match.getAllMatches);
+router.get('/player/:playerId', match.getMatchesByPlayerId);
+router.get('/stats/:playerId', match.getMatchStatsSummary);
+router.get('/tournament/:playerId/:tournamentName', match.getMatchesByTournament);
+router.get('/team/:playerId/:teamId', match.getMatchesByTeam);
+router.get('/recent/:playerId', match.getRecentMatches);
+router.put('/:id', match.updateMatch);
+router.delete('/:id', match.deleteMatch);
 
 module.exports = router;
