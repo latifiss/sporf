@@ -2,8 +2,7 @@
 
 module.exports = {
   'event.model': require('./event.model'),
-  'event.model': require('./event.model'),
-  'eventWatchList.model': require('../watchlist/event-watchlist.model'),
+  watchlist: require('../watchlist/event-watchlist.model'),
   incidents: require('./incidents.model'),
   'graph.model': require('./graph.model'),
   'lineups.model': require('./lineups.model'),

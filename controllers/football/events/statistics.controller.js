@@ -1,7 +1,7 @@
 const richStatisticsHandlers = (() => {
   const exports = {};
 const MatchStatistics = require('../../../models/football/events/statistics.model');
-const Match = require('../../../models/football/events/eventDetails.model');
+const { FootballMatch: Match } = require('../../../models/football/events/event.model');
 
 exports.getMatchStatisticsByMatchId = async (req, res) => {
   try {
