@@ -172,7 +172,8 @@ const getPlayersByAvailability = async (req, res) => {
     const { teamId, status } = req.params;
     const allowed = ['available', 'injured', 'suspended'];
     if (!allowed.includes(status)) return res.status(400).json({ error: 'Status must be available, injured or suspended' });
-    const players = await Player.find({ 'team.id': String(teamId), availability: status }).sort({ jersey_number: 1 });
+    const availabilityFilter = status === 'available' ? { $or: [{ availability: 'available' }, { availability: { $exists: false } }] } : { availability: status };
+    const players = await Player.find({ 'team.id': String(teamId), ...availabilityFilter }).sort({ jersey_number: 1 });
     res.json({ team_id: String(teamId), status, total: players.length, players });
   } catch (error) { res.status(400).json({ error: error.message }); }
 };
