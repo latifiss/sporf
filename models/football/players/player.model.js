@@ -70,6 +70,20 @@ const playerSchema = new Schema(
       trim: true,
     },
 
+    availability: { type: String, enum: ['available', 'injured', 'suspended'], default: 'available', index: true },
+    availability_updated_at: { type: Date },
+    injuries: [{
+      injury_id: { type: String, trim: true },
+      type: { type: String, enum: ['injury', 'suspension'], default: 'injury' },
+      reason: { type: String, trim: true },
+      start_date: Date,
+      expected_return_date: Date,
+      end_date: Date,
+      status: { type: String, enum: ['active', 'recovered'], default: 'active' },
+      missed_matches: { type: Number, min: 0, default: 0 },
+      source: { type: String, trim: true },
+    }],
+
     team: {
       id: {
         type: String,
@@ -168,6 +182,8 @@ const playerSchema = new Schema(
 );
 
 playerSchema.index({ 'team.id': 1, position: 1 });
+playerSchema.index({ 'team.id': 1, availability: 1 });
+playerSchema.index({ availability: 1, 'injuries.status': 1 });
 playerSchema.index({ nationality: 1, position: 1 });
 playerSchema.index({ proposedMarketValue: -1 });
 
