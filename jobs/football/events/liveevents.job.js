@@ -4,7 +4,7 @@ const { Match } = require('../../../models/football/events/event.model');
 const { MatchWatchList } = require('../../../models/football/watchlist/event-watchlist.model');
 const { mapWithConcurrency } = require('../../../utils/asyncPool');
 const { mapEventToMatch } = require('../../../providers/football/uniscore/event.mapper');
-const { TERMINAL_STATUSES } = require('../../../ingestion/football/events/eventIngestion.service');
+const { TERMINAL_STATUSES } = require('../../../services/football/watchlist/watchlist.service');
 
 const POLL_CONCURRENCY = Math.max(1, Math.min(Number(process.env.LIVE_MATCH_POLL_CONCURRENCY) || 5, 20));
 const REQUEST_TIMEOUT_MS = Math.max(1000, Number(process.env.LIVE_MATCH_REQUEST_TIMEOUT_MS) || 10000);

@@ -1,5 +1,5 @@
 const { Match } = require('../../../models/football/events/event.model');
-const { ingestEvent, syncEventWatchlist } = require('../../../ingestion/football/events/eventIngestion.service');
+const { ingestEvent } = require('../../../ingestion/football/events/eventIngestion.service');
 
 class EventService {
   async findEventByEventId(eventId) {
@@ -12,18 +12,6 @@ class EventService {
     const event = await Match.findOne({ match_id: result.match_id }).lean();
     if (!event) throw new Error(`Event upsert did not return a document: ${result.match_id}`);
     return { event, created: result.created };
-  }
-
-  async addToWatchList(eventId, startTimestamp, status_type) {
-    const normalized = startTimestamp == null ? null : Number(startTimestamp);
-    if (normalized !== null && (!Number.isFinite(normalized) || normalized < 0)) {
-      throw new TypeError('startTimestamp must be a finite non-negative Unix timestamp');
-    }
-    return syncEventWatchlist({
-      match_id: String(eventId),
-      startTimestamp: normalized,
-      status_type,
-    });
   }
 
   async processScrapedEvent(matchData) {

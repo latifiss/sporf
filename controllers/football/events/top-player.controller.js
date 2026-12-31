@@ -544,7 +544,7 @@ exports.bulkUpsertBestPlayers = async (req, res) => {
 const playerOfTheMatchHandlers = (() => {
   const exports = {};
 const { PlayerOfTheMatch } = require('../../../models/football/events/top-player.model');
-const { Match } = require('../../../models/football/events/event.model');
+const { FootballMatch: Match } = require('../../../models/football/events/event.model');
 
 exports.getPlayerOfTheMatchByMatchId = async (req, res) => {
   try {
