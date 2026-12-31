@@ -1,0 +1,36 @@
+'use strict';
+const mongoose = require('mongoose');
+
+const roundSchema = new mongoose.Schema({
+  event: { type: mongoose.Schema.Types.ObjectId, ref: 'NSMQEvent', required: true, index: true },
+  code: { type: String, required: true, enum: ['general_questions', 'speed_race', 'problem_of_the_day', 'true_false', 'riddles', 'tie_breaker', 'custom'], trim: true },
+  name: { type: String, required: true, trim: true },
+  sequence: { type: Number, required: true, min: 1 },
+  description: { type: String, trim: true, default: '' },
+  status: { type: String, enum: ['pending', 'in_progress', 'completed', 'skipped'], default: 'pending' },
+  duration_seconds: { type: Number, min: 0 },
+  question_count: { type: Number, min: 0, default: 0 },
+  subjects: [{ type: String, enum: ['biology', 'chemistry', 'physics', 'mathematics', 'general', 'other'] }],
+  scoring: {
+    correct_points: { type: Number, default: 0 },
+    incorrect_points: { type: Number, default: 0 },
+    pass_points: { type: Number, default: 0 },
+    clue_points: [{ clue: Number, points: Number }],
+    partial_credit: { type: Boolean, default: false },
+    notes: { type: String, trim: true, default: '' }
+  },
+  scores: [{
+    school: { type: mongoose.Schema.Types.ObjectId, ref: 'NSMQSchool', required: true },
+    points: { type: Number, default: 0 },
+    correct: { type: Number, default: 0 },
+    incorrect: { type: Number, default: 0 },
+    passed: { type: Number, default: 0 }
+  }],
+  started_at: Date,
+  completed_at: Date,
+  metadata: { type: mongoose.Schema.Types.Mixed, default: {} }
+}, { timestamps: true, collection: 'nsmq_rounds' });
+
+roundSchema.index({ event: 1, sequence: 1 }, { unique: true });
+roundSchema.index({ event: 1, code: 1 });
+module.exports = mongoose.models.NSMQRound || mongoose.model('NSMQRound', roundSchema);
