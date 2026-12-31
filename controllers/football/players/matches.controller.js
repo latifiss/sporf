@@ -1,258 +1,105 @@
 const Match = require('../../../models/football/players/matches.model');
 
+const hasOwn = (object, key) => !!object && Object.prototype.hasOwnProperty.call(object, key);
+const isPlayed = (record, event) => {
+  const id = String(event.id);
+  const team = record.playedForTeamMap && record.playedForTeamMap[id];
+  const incident = record.incidentsMap && record.incidentsMap[id];
+  return team !== undefined && team !== null && team !== false || !!incident && Number(incident.minutesPlayed || incident.minutes_played || 0) > 0;
+};
+const playerMatches = (record) => (record.events || []).filter((event) => isPlayed(record, event));
+const pageSlice = (items, query) => {
+  const page = Math.max(1, Number(query.page) || 1), limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
+  return { items: items.slice((page - 1) * limit, page * limit), page, limit, total: items.length, totalPages: Math.ceil(items.length / limit) };
+};
 const createMatch = async (req, res) => {
-  try {
-    const match = new Match(req.body);
-    await match.save();
-    res.status(201).json(match);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  try { const match = await Match.create(req.body); res.status(201).json(match); }
+  catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const updateMatch = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const match = await Match.findOneAndUpdate({ player_id: id }, req.body, {
-      new: true,
-      runValidators: true,
-    });
-    if (!match) {
-      return res.status(404).json({ error: 'Match data not found' });
-    }
-    res.json(match);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  try { const match = await Match.findOneAndUpdate({ player_id: String(req.params.id) }, req.body, { new: true, runValidators: true }); if (!match) return res.status(404).json({ error: 'Player match history not found' }); res.json(match); }
+  catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const getMatchesByPlayerId = async (req, res) => {
   try {
-    const { playerId } = req.params;
-    const { limit = 20, page = 1, tournament, status } = req.query;
-
-    let query = { player_id: playerId };
-
-    if (tournament) {
-      query['events.tournament.name'] = tournament;
-    }
-    if (status) {
-      query['events.status.description'] = status;
-    }
-
-    const matches = await Match.find(query)
-      .limit(parseInt(limit))
-      .skip((parseInt(page) - 1) * parseInt(limit))
-      .sort({ 'events.startTimestamp': -1 });
-
-    if (!matches || matches.length === 0) {
-      return res.status(404).json({ error: 'Match data not found' });
-    }
-
-    const total = await Match.countDocuments(query);
-    res.json({
-      matches,
-      total,
-      page: parseInt(page),
-      totalPages: Math.ceil(total / parseInt(limit)),
-    });
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+    const record = await Match.findOne({ player_id: String(req.params.playerId) });
+    if (!record) return res.status(404).json({ error: 'Player match history not found' });
+    let events = playerMatches(record);
+    if (req.query.tournament) events = events.filter((e) => e.tournament && String(e.tournament.name).toLowerCase().includes(String(req.query.tournament).toLowerCase()));
+    if (req.query.seasonId) events = events.filter((e) => String(e.seasonId) === String(req.query.seasonId));
+    if (req.query.teamId) events = events.filter((e) => String(record.playedForTeamMap[e.id]) === String(req.query.teamId));
+    if (req.query.from) events = events.filter((e) => e.startTimestamp >= Number(req.query.from));
+    if (req.query.to) events = events.filter((e) => e.startTimestamp <= Number(req.query.to));
+    events.sort((a,b) => Number(b.startTimestamp || 0) - Number(a.startTimestamp || 0));
+    const result = pageSlice(events, req.query);
+    res.json({ player_id: record.player_id, ...result, matches: result.items });
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const getAllMatches = async (req, res) => {
   try {
-    const { page = 1, limit = 20 } = req.query;
-    const matches = await Match.find()
-      .limit(parseInt(limit))
-      .skip((parseInt(page) - 1) * parseInt(limit));
-    const total = await Match.countDocuments();
-    res.json({
-      matches,
-      total,
-      page: parseInt(page),
-      totalPages: Math.ceil(total / parseInt(limit)),
-    });
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+    const { page, limit } = pageSlice([], req.query);
+    const [records, total] = await Promise.all([Match.find().skip((page - 1) * limit).limit(limit), Match.countDocuments()]);
+    res.json({ records, total, page, limit, totalPages: Math.ceil(total / limit) });
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const getMatchStatsSummary = async (req, res) => {
   try {
-    const { playerId } = req.params;
-    const match = await Match.findOne({ player_id: playerId });
-    if (!match) {
-      return res.status(404).json({ error: 'Match data not found' });
-    }
-
-    const stats = {
-      totalMatches: match.events.length,
-      matchesPlayed: 0,
-      matchesOnBench: 0,
-      totalMinutes: 0,
-      averageRating: 0,
-      tournaments: [],
-      teamsPlayedFor: [],
-      wins: 0,
-      draws: 0,
-      losses: 0,
-      byTournament: {},
-      byYear: {},
-    };
-
-    let totalRating = 0;
-    const tournamentStats = {};
-    const yearStats = {};
-
-    match.events.forEach((event) => {
-      const played = match.incidentsMap && match.incidentsMap[event.id];
-      const onBench = match.onBenchMap && match.onBenchMap[event.id];
-      const rating =
-        match.statisticsMap && match.statisticsMap[event.id]
-          ? match.statisticsMap[event.id].rating
-          : 0;
-      const minutesPlayed =
-        match.incidentsMap && match.incidentsMap[event.id]
-          ? match.incidentsMap[event.id].minutesPlayed
-          : 0;
-      const teamId = match.playedForTeamMap && match.playedForTeamMap[event.id];
-      const tournamentName = event.tournament
-        ? event.tournament.name
-        : 'Unknown';
-      const year = new Date(event.startTimestamp * 1000).getFullYear();
-
-      if (played) {
-        stats.matchesPlayed++;
-        stats.totalMinutes += minutesPlayed;
-        if (rating > 0) {
-          totalRating += rating;
-        }
-      }
-
-      if (onBench) {
-        stats.matchesOnBench++;
-      }
-
-      if (!stats.tournaments.includes(tournamentName)) {
-        stats.tournaments.push(tournamentName);
-      }
-
-      if (teamId && !stats.teamsPlayedFor.includes(teamId)) {
-        stats.teamsPlayedFor.push(teamId);
-      }
-
-      if (event.winnerCode === 1 && teamId === event.homeTeam.id) {
-        stats.wins++;
-      } else if (event.winnerCode === 2 && teamId === event.awayTeam.id) {
-        stats.wins++;
-      } else if (event.winnerCode === 3) {
-        stats.draws++;
-      } else {
-        stats.losses++;
-      }
-
-      if (!tournamentStats[tournamentName]) {
-        tournamentStats[tournamentName] = { played: 0, goals: 0, assists: 0 };
-      }
-      tournamentStats[tournamentName].played++;
-
-      if (!yearStats[year]) {
-        yearStats[year] = { played: 0 };
-      }
-      yearStats[year].played++;
+    const record = await Match.findOne({ player_id: String(req.params.playerId) });
+    if (!record) return res.status(404).json({ error: 'Player match history not found' });
+    const events = playerMatches(record);
+    const summary = { player_id: record.player_id, matchesPlayed: events.length, matchesOnBench: (record.events || []).filter((e) => !isPlayed(record,e) && hasOwn(record.onBenchMap, String(e.id)) && record.onBenchMap[String(e.id)]).length, totalMinutes: 0, averageRating: 0, wins: 0, draws: 0, losses: 0, byTournament: {}, byYear: {} };
+    let ratings = 0, ratedMatches = 0;
+    events.forEach((event) => {
+      const id = String(event.id), incident = record.incidentsMap && record.incidentsMap[id] || {};
+      const stat = record.statisticsMap && record.statisticsMap[id] || {};
+      const minutes = Number(incident.minutesPlayed || incident.minutes_played || stat.minutesPlayed || 0);
+      summary.totalMinutes += minutes;
+      const rating = Number(stat.rating || stat.averageRating || 0);
+      if (rating > 0) { ratings += rating; ratedMatches++; }
+      const teamId = record.playedForTeamMap && String(record.playedForTeamMap[id]);
+      const winner = Number(event.winnerCode);
+      if (winner === 3) summary.draws++;
+      else if (winner === 1 && teamId === String(event.homeTeam && event.homeTeam.id) || winner === 2 && teamId === String(event.awayTeam && event.awayTeam.id)) summary.wins++;
+      else if (winner === 1 || winner === 2) summary.losses++;
+      const tournament = event.tournament && event.tournament.name || 'Unknown';
+      const year = event.startTimestamp ? String(new Date(event.startTimestamp * 1000).getUTCFullYear()) : 'Unknown';
+      if (!summary.byTournament[tournament]) summary.byTournament[tournament] = { matches: 0, wins: 0, draws: 0, losses: 0 };
+      if (!summary.byYear[year]) summary.byYear[year] = { matches: 0 };
+      summary.byTournament[tournament].matches++;
+      summary.byYear[year].matches++;
+      if (winner === 3) summary.byTournament[tournament].draws++;
+      else if (winner === 1 && teamId === String(event.homeTeam && event.homeTeam.id) || winner === 2 && teamId === String(event.awayTeam && event.awayTeam.id)) summary.byTournament[tournament].wins++;
+      else if (winner === 1 || winner === 2) summary.byTournament[tournament].losses++;
     });
-
-    stats.averageRating =
-      stats.matchesPlayed > 0 ? totalRating / stats.matchesPlayed : 0;
-    stats.byTournament = tournamentStats;
-    stats.byYear = yearStats;
-
-    res.json(stats);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+    summary.averageRating = ratedMatches ? ratings / ratedMatches : 0;
+    res.json(summary);
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const getMatchesByTournament = async (req, res) => {
   try {
-    const { playerId, tournamentName } = req.params;
-    const match = await Match.findOne({ player_id: playerId });
-    if (!match) {
-      return res.status(404).json({ error: 'Match data not found' });
-    }
-
-    const tournamentMatches = match.events.filter(
-      (event) => event.tournament && event.tournament.name === tournamentName
-    );
-
-    res.json(tournamentMatches);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+    const record = await Match.findOne({ player_id: String(req.params.playerId) });
+    if (!record) return res.status(404).json({ error: 'Player match history not found' });
+    const matches = playerMatches(record).filter((e) => e.tournament && String(e.tournament.name).toLowerCase() === String(req.params.tournamentName).toLowerCase());
+    res.json(matches);
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const getMatchesByTeam = async (req, res) => {
   try {
-    const { playerId, teamId } = req.params;
-    const match = await Match.findOne({ player_id: playerId });
-    if (!match) {
-      return res.status(404).json({ error: 'Match data not found' });
-    }
-
-    const teamMatches = match.events.filter(
-      (event) =>
-        match.playedForTeamMap && match.playedForTeamMap[event.id] === teamId
-    );
-
-    res.json(teamMatches);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+    const record = await Match.findOne({ player_id: String(req.params.playerId) });
+    if (!record) return res.status(404).json({ error: 'Player match history not found' });
+    res.json(playerMatches(record).filter((e) => String(record.playedForTeamMap[e.id]) === String(req.params.teamId)));
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const getRecentMatches = async (req, res) => {
   try {
-    const { playerId } = req.params;
-    const { limit = 10 } = req.query;
-
-    const match = await Match.findOne({ player_id: playerId });
-    if (!match) {
-      return res.status(404).json({ error: 'Match data not found' });
-    }
-
-    const recentMatches = match.events
-      .sort((a, b) => b.startTimestamp - a.startTimestamp)
-      .slice(0, parseInt(limit));
-
-    res.json(recentMatches);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+    const record = await Match.findOne({ player_id: String(req.params.playerId) });
+    if (!record) return res.status(404).json({ error: 'Player match history not found' });
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+    res.json(playerMatches(record).sort((a,b) => Number(b.startTimestamp || 0) - Number(a.startTimestamp || 0)).slice(0, limit));
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const deleteMatch = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const match = await Match.findOneAndDelete({ player_id: id });
-    if (!match) {
-      return res.status(404).json({ error: 'Match data not found' });
-    }
-    res.json({ message: 'Match data deleted successfully' });
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  try { const record = await Match.findOneAndDelete({ player_id: String(req.params.id) }); if (!record) return res.status(404).json({ error: 'Player match history not found' }); res.json({ message: 'Player match history deleted successfully' }); }
+  catch (error) { res.status(400).json({ error: error.message }); }
 };
-
-module.exports = {
-  createMatch,
-  updateMatch,
-  getMatchesByPlayerId,
-  getAllMatches,
-  getMatchStatsSummary,
-  getMatchesByTournament,
-  getMatchesByTeam,
-  getRecentMatches,
-  deleteMatch,
-};
+module.exports = { createMatch, updateMatch, getMatchesByPlayerId, getAllMatches, getMatchStatsSummary, getMatchesByTournament, getMatchesByTeam, getRecentMatches, deleteMatch };
