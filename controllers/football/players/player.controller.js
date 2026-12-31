@@ -166,6 +166,59 @@ const getTopPlayersByMarketValue = async (req, res) => {
   }
 };
 
+
+const getPlayersByAvailability = async (req, res) => {
+  try {
+    const { teamId, status } = req.params;
+    const allowed = ['available', 'injured', 'suspended'];
+    if (!allowed.includes(status)) return res.status(400).json({ error: 'Status must be available, injured or suspended' });
+    const players = await Player.find({ 'team.id': String(teamId), availability: status }).sort({ jersey_number: 1 });
+    res.json({ team_id: String(teamId), status, total: players.length, players });
+  } catch (error) { res.status(400).json({ error: error.message }); }
+};
+
+const updatePlayerAvailability = async (req, res) => {
+  try {
+    const { status } = req.body;
+    if (!['available', 'injured', 'suspended'].includes(status)) return res.status(400).json({ error: 'Status must be available, injured or suspended' });
+    const player = await Player.findOneAndUpdate({ player_id: req.params.id }, { availability: status, availability_updated_at: new Date() }, { new: true, runValidators: true });
+    if (!player) return res.status(404).json({ error: 'Player not found' });
+    res.json(player);
+  } catch (error) { res.status(400).json({ error: error.message }); }
+};
+
+const addPlayerInjury = async (req, res) => {
+  try {
+    const player = await Player.findOne({ player_id: req.params.id });
+    if (!player) return res.status(404).json({ error: 'Player not found' });
+    const injury = { ...req.body, status: 'active' };
+    player.injuries.push(injury);
+    player.availability = injury.type === 'suspension' ? 'suspended' : 'injured';
+    player.availability_updated_at = new Date();
+    await player.save();
+    res.status(201).json({ player_id: player.player_id, availability: player.availability, injury: player.injuries[player.injuries.length - 1] });
+  } catch (error) { res.status(400).json({ error: error.message }); }
+};
+
+const updatePlayerInjury = async (req, res) => {
+  try {
+    const player = await Player.findOne({ player_id: req.params.id });
+    if (!player) return res.status(404).json({ error: 'Player not found' });
+    const injury = player.injuries.id(req.params.injuryId);
+    if (!injury) return res.status(404).json({ error: 'Player injury record not found' });
+    Object.assign(injury, req.body);
+    if (injury.status === 'recovered' || injury.end_date && injury.end_date <= new Date()) {
+      injury.status = 'recovered';
+      player.availability = 'available';
+    } else {
+      player.availability = injury.type === 'suspension' ? 'suspended' : 'injured';
+    }
+    player.availability_updated_at = new Date();
+    await player.save();
+    res.json({ player_id: player.player_id, availability: player.availability, injury });
+  } catch (error) { res.status(400).json({ error: error.message }); }
+};
+
 module.exports = {
   createPlayer,
   updatePlayer,
@@ -178,4 +231,8 @@ module.exports = {
   deletePlayer,
   getPlayersByAttribute,
   getTopPlayersByMarketValue,
+  getPlayersByAvailability,
+  updatePlayerAvailability,
+  addPlayerInjury,
+  updatePlayerInjury,
 };
