@@ -2,7 +2,7 @@
   "name": "sporf",
   "version": "1.0.0",
   "private": true,
-  "description": "A multi-sport data API",
+  "description": "A multi-sport and academic quiz data API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -13,8 +13,23 @@
     "migrate:football-top-players": "node scripts/migrations/football-top-players.js",
     "migrate:basketball-player-index": "node scripts/migrations/basketball-player-team-index.js"
   },
-  "engines": { "node": ">=20" },
-  "keywords": ["sports", "sports-data", "api", "football", "basketball", "cricket", "rugby"],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "sports",
+    "sports-data",
+    "api",
+    "football",
+    "basketball",
+    "cricket",
+    "rugby",
+    "nsmq",
+    "national-science-and-maths-quiz",
+    "ghana",
+    "education",
+    "quiz"
+  ],
   "license": "UNLICENSED",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.864.0",
