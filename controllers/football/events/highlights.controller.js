@@ -451,7 +451,7 @@ const mediaHandlers = (() => {
   const exports = {};
   const { Media } = require('../../../models/football/events/highlights.model');
   const { Match } = require('../../../models/football/events/event.model');
-const { Match } = require('../../../models/football/events/event.model');
+
 
 exports.getAllMedia = async (req, res) => {
   try {
