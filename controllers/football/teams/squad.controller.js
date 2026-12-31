@@ -17,8 +17,9 @@ const updateSquad = async (req, res) => {
 const getSquadByTeamId = async (req, res) => {
   try {
     const squad = await Squad.findOne({ team_id: req.params.teamId }).populate('players');
-    if (!squad) return res.status(404).json({ error: 'Squad not found' });
-    res.json(squad);
+    const players = squad ? squad.players : await Player.find({ 'team.id': String(req.params.teamId) }).sort({ jersey_number: 1 });
+    if (!players.length) return res.status(404).json({ error: 'Squad not found' });
+    res.json({ team_id: Number(req.params.teamId), players, total: players.length, source: squad ? 'squad' : 'player_records' });
   } catch (error) { res.status(400).json({ error: error.message }); }
 };
 const getAllSquads = async (req, res) => {
@@ -31,10 +32,10 @@ const getAllSquads = async (req, res) => {
 const getSquadSummary = async (req, res) => {
   try {
     const squad = await Squad.findOne({ team_id: req.params.teamId }).populate('players');
-    if (!squad) return res.status(404).json({ error: 'Squad not found' });
-    const players = squad.players.filter(Boolean), totalMarketValue = players.reduce((sum, p) => sum + (p.proposedMarketValue || 0), 0);
+    const squadPlayers = squad ? squad.players : await Player.find({ 'team.id': String(req.params.teamId) }).sort({ jersey_number: 1 });
+    const players = squadPlayers.filter(Boolean), totalMarketValue = players.reduce((sum, p) => sum + (p.proposedMarketValue || 0), 0);
     const ages = players.map((p) => p.dateOfBirthTimestamp ? Math.floor((Date.now() / 1000 - p.dateOfBirthTimestamp) / 31557600) : null).filter(Number.isFinite);
-    res.json({ team_id: squad.team_id, totalPlayers: players.length, totalMarketValue, averageAge: ages.length ? ages.reduce((a,b)=>a+b,0)/ages.length : null, positions: players.reduce((a,p)=>{ const k=p.positionKey || p.position || 'Unknown'; a[k]=(a[k]||0)+1; return a; }, {}), players });
+    res.json({ team_id: Number(req.params.teamId), totalPlayers: players.length, totalMarketValue, averageAge: ages.length ? ages.reduce((a,b)=>a+b,0)/ages.length : null, positions: players.reduce((a,p)=>{ const k=p.positionKey || p.position || 'Unknown'; a[k]=(a[k]||0)+1; return a; }, {}), players });
   } catch (error) { res.status(400).json({ error: error.message }); }
 };
 const getPlayersByPosition = async (req, res) => {
