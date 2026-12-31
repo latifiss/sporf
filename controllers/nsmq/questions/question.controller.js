@@ -21,6 +21,11 @@ const submitAnswer = async (req, res) => {
       if (!question) { const error = new Error('Question not found'); error.status = 404; throw error; }
       const round = await Round.findById(question.round).session(session);
       if (!round) throw new Error('Question round not found');
+      const event = await Event.findById(question.event).session(session);
+      if (!event) throw new Error('Question event not found');
+      const participant = event.participants.find(item => String(item.school) === String(schoolId));
+      if (!participant) throw new Error('The school is not a participant in this contest');
+      if (event.status === 'completed' || event.status === 'cancelled') throw new Error('This contest no longer accepts answers');
       const passed = req.body.passed === true;
       const correctAnswers = [question.correct_answer, ...question.accepted_answers].filter(Boolean).map(normalize);
       const isCorrect = !passed && correctAnswers.includes(normalize(answer));
@@ -40,13 +45,38 @@ const submitAnswer = async (req, res) => {
       score.points += points;
       if (passed) score.passed += 1; else if (isCorrect) score.correct += 1; else score.incorrect += 1;
       await round.save({ session });
-      const event = await Event.findById(question.event).session(session);
-      const participant = event?.participants.find(item => String(item.school) === String(schoolId));
-      if (participant) { participant.final_score += points; await event.save({ session }); }
+      participant.final_score += points;
+      await event.save({ session });
       response = { questionId: question._id, schoolId, is_correct: isCorrect, points_awarded: points, round_score: score.points, event_score: participant?.final_score };
     });
     return res.status(201).json({ success: true, data: response });
   } catch (error) { return res.status(error.status || 400).json({ success: false, error: error.message }); }
   finally { await session.endSession(); }
 };
-module.exports = { ...base, submitAnswer };
+const safeQuestion = document => {
+  const data = document.toObject ? document.toObject() : { ...document };
+  delete data.correct_answer;
+  delete data.explanation;
+  return data;
+};
+const create = async (req, res) => {
+  try {
+    const document = await Question.create(req.body);
+    return res.status(201).json({ success: true, data: safeQuestion(document) });
+  } catch (error) { return res.status(400).json({ success: false, error: error.message }); }
+};
+const createMany = async (req, res) => {
+  if (!Array.isArray(req.body) || !req.body.length) return res.status(400).json({ success: false, error: 'Request body must be a non-empty array' });
+  try {
+    const documents = await Question.insertMany(req.body, { ordered: false });
+    return res.status(201).json({ success: true, count: documents.length, data: documents.map(safeQuestion) });
+  } catch (error) { return res.status(400).json({ success: false, error: error.message, insertedCount: error.insertedDocs?.length || 0 }); }
+};
+const update = async (req, res) => {
+  try {
+    const document = await Question.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    if (!document) return res.status(404).json({ success: false, error: 'Question not found' });
+    return res.json({ success: true, data: safeQuestion(document) });
+  } catch (error) { return res.status(400).json({ success: false, error: error.message }); }
+};
+module.exports = { ...base, create, createMany, update, submitAnswer };
