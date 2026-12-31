@@ -16,7 +16,10 @@ function getPotmCategory(record) {
 }
 
 function buildPotmCategory(body) {
-  const player = body.player || (body.player_id && {
+  const player = (body.player && {
+    ...body.player,
+    competitor_id: body.player.competitor_id || body.competitor_id || null,
+  }) || (body.player_id && {
     id: String(body.player_id),
     name: body.player_name || '',
     slug: body.player_slug || '',
@@ -41,6 +44,7 @@ function buildPotmCategory(body) {
     players: [{
       player,
       team_id: body.competitor_id ? String(body.competitor_id) : null,
+      team_name: body.team_name || '',
       value: body.value ?? null,
       stats,
       metadata: body.metadata || {},
@@ -238,7 +242,10 @@ async function getTopPlayersOfTheMatch(req, res) {
 
 async function getPlayerOfTheMatchByCompetitorId(req, res) {
   try {
-    const records = await TopPlayer.find({ 'categories.category': POTM_CATEGORY, 'categories.players.player.competitor_id': String(req.params.competitor_id) }).sort({ event_date: -1 }).lean();
+    const records = await TopPlayer.find({ 'categories.category': POTM_CATEGORY, $or: [
+      { 'categories.players.team_id': String(req.params.competitor_id) },
+      { 'categories.players.player.competitor_id': String(req.params.competitor_id) },
+    ] }).sort({ event_date: -1 }).lean();
     return respond(res, records, 'Player of the Match records retrieved successfully');
   } catch (error) { return fail(res, error, 'Error fetching Player of the Match by competitor'); }
 }
