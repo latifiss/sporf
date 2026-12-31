@@ -33,7 +33,7 @@ All routes are mounted under /api/nsmq.
 | Event discovery | GET /events/live; GET /events/upcoming; GET /events/school/:schoolId |
 | Rounds | GET/POST /rounds; POST /rounds/batch; GET /rounds/event/:eventId; GET/PUT/PATCH/DELETE /rounds/:id |
 | Questions | GET/POST /questions; POST /questions/batch; POST /questions/:id/answers; GET/PUT/PATCH/DELETE /questions/:id |
-| Results | GET/POST /results; POST /results/batch; POST /results/event/:eventId/finalize; GET /results/leaderboard; GET/PUT/PATCH/DELETE /results/:id |
+| Results | GET/POST /results; POST /results/batch; POST /results/event/:eventId/finalize; GET /results/event/:eventId; GET /results/leaderboard; GET /results/top-runners-up; GET/PUT/PATCH/DELETE /results/:id |
 
 List endpoints support page and limit (maximum 100). Search uses search or q. Resource filters include region, year, season_year, type, stage, status, event, round, subject, difficulty and category where applicable.
 
