@@ -942,11 +942,14 @@ const getTeamMatchStats = async (req, res) => {
     if (!stats) {
       return res.status(404).json({ error: 'Match statistics not found' });
     }
+    if (!stats.home_team || !stats.away_team) {
+      return res.status(404).json({ error: 'Team-level statistics are not available for this match' });
+    }
 
     const teamStats =
-      stats.home_team.team_id.toString() === teamId.toString()
+      String(stats.home_team.team_id ?? '') === String(teamId)
         ? stats.home_team
-        : stats.away_team.team_id.toString() === teamId.toString()
+        : String(stats.away_team.team_id ?? '') === String(teamId)
         ? stats.away_team
         : null;
 
@@ -967,6 +970,9 @@ const compareMatchStats = async (req, res) => {
 
     if (!stats) {
       return res.status(404).json({ error: 'Match statistics not found' });
+    }
+    if (!stats.home_team || !stats.away_team) {
+      return res.status(404).json({ error: 'Team-level statistics are not available for this match' });
     }
 
     const comparison = {
