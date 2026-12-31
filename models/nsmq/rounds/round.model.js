@@ -31,6 +31,20 @@ const roundSchema = new mongoose.Schema({
   metadata: { type: mongoose.Schema.Types.Mixed, default: {} }
 }, { timestamps: true, collection: 'nsmq_rounds' });
 
+roundSchema.pre('validate', function applyStandardScoring(next) {
+  const defaults = {
+    general_questions: { correct_points: 3, incorrect_points: 0, partial_credit: true, notes: 'Configurable baseline; apply the published season rules.' },
+    speed_race: { correct_points: 3, incorrect_points: 0, partial_credit: false, notes: 'First correct response earns points; no partial credit.' },
+    problem_of_the_day: { correct_points: 10, incorrect_points: 0, partial_credit: true, notes: 'Up to ten points; partial credit can be awarded.' },
+    true_false: { correct_points: 2, incorrect_points: -1, partial_credit: false, notes: 'Correct: +2; incorrect: -1; passing carries no penalty.' },
+    riddles: { correct_points: 0, incorrect_points: 0, partial_credit: false, clue_points: [{ clue: 1, points: 5 }, { clue: 2, points: 4 }, { clue: 3, points: 3 }], notes: 'Award points according to the clue on which the answer is found.' }
+  };
+  const preset = defaults[this.code];
+  if (preset && this.scoring.correct_points === 0 && this.scoring.incorrect_points === 0 && (!this.scoring.clue_points || this.scoring.clue_points.length === 0)) {
+    this.scoring = { ...preset, ...(this.scoring.notes ? { notes: this.scoring.notes } : {}) };
+  }
+  next();
+});
 roundSchema.index({ event: 1, sequence: 1 }, { unique: true });
 roundSchema.index({ event: 1, code: 1 });
 module.exports = mongoose.models.NSMQRound || mongoose.model('NSMQRound', roundSchema);
