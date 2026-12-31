@@ -8,7 +8,7 @@ const {
   getPlayerLineupStatus,
   getLineupsByCompetition,
   getLineupsByTeam,
-} = require('../../controllers/football/events/lineup.controller');
+} = require('../../../controllers/football/events/lineup.controller');
 
 router.post('/', createMatchLineup);
 router.put('/:id', updateMatchLineup);
