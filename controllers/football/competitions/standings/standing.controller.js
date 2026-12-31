@@ -1,4 +1,4 @@
-const FootballStanding = require('../../../../models/football/competitions/standings/standing.model');
+const FootballStanding = require('../../../../models/football/competitions/standing.model');
 
 const createStanding = async (req, res) => {
   try { const item = await FootballStanding.create(req.body); return res.status(201).json(item); }
