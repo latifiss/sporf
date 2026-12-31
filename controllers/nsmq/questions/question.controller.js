@@ -32,7 +32,8 @@ const submitAnswer = async (req, res) => {
       let points = passed ? Number(round.scoring.pass_points || 0)
         : isCorrect ? Number(question.points ?? round.scoring.correct_points ?? 0)
           : -Math.abs(Number(question.penalty_points ?? round.scoring.incorrect_points ?? 0));
-      if (isCorrect && question.type === 'riddle' && clue_reached) {
+      if (Number.isFinite(Number(req.body.points_awarded))) points = Number(req.body.points_awarded);
+      if (isCorrect && question.type === 'riddle' && clue_reached && !Number.isFinite(Number(req.body.points_awarded))) {
         const clue = question.clues.find(item => item.sequence === Number(clue_reached)) ||
           round.scoring.clue_points.find(item => item.clue === Number(clue_reached));
         if (clue) points = clue.points;
