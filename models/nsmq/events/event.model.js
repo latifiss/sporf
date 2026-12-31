@@ -43,6 +43,14 @@ const eventSchema = new mongoose.Schema({
   metadata: { type: mongoose.Schema.Types.Mixed, default: {} }
 }, { timestamps: true, collection: 'nsmq_events' });
 
+eventSchema.pre('validate', function initializeParticipantScores(next) {
+  if (this.isNew) {
+    this.participants.forEach(participant => {
+      if (participant.final_score === 0 && participant.starting_points) participant.final_score = participant.starting_points;
+    });
+  }
+  next();
+});
 eventSchema.index({ season_year: 1, type: 1, stage: 1, scheduled_at: 1 });
 eventSchema.index({ 'participants.school': 1, season_year: -1 });
 eventSchema.index({ region: 1, scheduled_at: -1 });
