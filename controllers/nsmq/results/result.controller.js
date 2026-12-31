@@ -41,7 +41,7 @@ const getTopRunnersUp = async (req, res) => {
     const data = await Result.aggregate([
       { $match: match },
       { $unwind: '$schools' },
-      { $match: { 'schools.position': { $gt: 1 } } },
+      { $match: { 'schools.position': 2 } },
       { $sort: { 'schools.total_points': -1, season_year: -1 } },
       { $lookup: { from: 'nsmq_schools', localField: 'schools.school', foreignField: '_id', as: 'school' } },
       { $unwind: '$school' },
