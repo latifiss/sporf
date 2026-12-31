@@ -1,313 +1,182 @@
+const mongoose = require('mongoose');
 const BasketballCompetition = require('../../../models/basketball/competitions/competition.model');
+
+const escapeRegex = (value) => value.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+const pagination = (query) => {
+  const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(query.limit, 10) || 20));
+  return { page, limit, skip: (page - 1) * limit };
+};
+const competitionFilter = (id) => {
+  if (/^\d+$/.test(String(id))) return { competition_id: Number(id) };
+  if (mongoose.isValidObjectId(id)) return { _id: id };
+  return { slug: id };
+};
 
 const createCompetition = async (req, res) => {
   try {
-    const competition = new BasketballCompetition(req.body);
-    await competition.save();
-    res.status(201).json(competition);
+    const competition = await BasketballCompetition.create({
+      ...req.body,
+      sport_name: 'Basketball',
+      sport_slug: 'basketball'
+    });
+    return res.status(201).json({ success: true, data: competition });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    return res.status(400).json({ success: false, error: error.message });
   }
 };
 
 const createMultipleCompetitions = async (req, res) => {
   try {
-    const competitions = await BasketballCompetition.insertMany(req.body);
-    res.status(201).json(competitions);
+    if (!Array.isArray(req.body) || !req.body.length) {
+      return res.status(400).json({ success: false, error: 'Request body must be a non-empty array' });
+    }
+    const documents = req.body.map((item) => ({
+      ...item,
+      sport_name: 'Basketball',
+      sport_slug: 'basketball'
+    }));
+    const competitions = await BasketballCompetition.insertMany(documents, { ordered: false });
+    return res.status(201).json({ success: true, count: competitions.length, data: competitions });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    return res.status(400).json({ success: false, error: error.message });
   }
 };
 
 const updateCompetition = async (req, res) => {
   try {
-    const { id } = req.params;
-    const competition = await BasketballCompetition.findByIdAndUpdate(
-      id,
-      req.body,
-      {
-        new: true,
-      }
+    const competition = await BasketballCompetition.findOneAndUpdate(
+      competitionFilter(req.params.id),
+      { ...req.body, sport_name: 'Basketball', sport_slug: 'basketball' },
+      { new: true, runValidators: true }
     );
-    if (!competition) {
-      return res.status(404).json({ error: 'Competition not found' });
-    }
-    res.json(competition);
+    if (!competition) return res.status(404).json({ success: false, error: 'Competition not found' });
+    return res.json({ success: true, data: competition });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    return res.status(400).json({ success: false, error: error.message });
   }
 };
 
 const getSingleCompetition = async (req, res) => {
   try {
-    const { id } = req.params;
-    const competition = await BasketballCompetition.findById(id);
-    if (!competition) {
-      return res.status(404).json({ error: 'Competition not found' });
-    }
-    res.json(competition);
+    const competition = await BasketballCompetition.findOne(competitionFilter(req.params.id));
+    if (!competition) return res.status(404).json({ success: false, error: 'Competition not found' });
+    return res.json({ success: true, data: competition });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    return res.status(400).json({ success: false, error: error.message });
   }
 };
 
 const getAllCompetitions = async (req, res) => {
   try {
-    const competitions = await BasketballCompetition.find({});
-    res.json(competitions);
+    const { page, limit, skip } = pagination(req.query);
+    const filter = { sport_slug: 'basketball' };
+    if (req.query.country) filter.country_name = new RegExp(escapeRegex(req.query.country), 'i');
+    if (req.query.format) filter.format = req.query.format;
+    if (req.query.gender) filter.gender = req.query.gender;
+    const [competitions, total] = await Promise.all([
+      BasketballCompetition.find(filter).sort({ name: 1 }).skip(skip).limit(limit).lean(),
+      BasketballCompetition.countDocuments(filter)
+    ]);
+    return res.json({ success: true, data: competitions, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    return res.status(500).json({ success: false, error: error.message });
   }
 };
 
 const getCompetitionsByCountry = async (req, res) => {
   try {
-    const { country } = req.params;
     const competitions = await BasketballCompetition.find({
-      country_name: country,
-    });
-    res.json(competitions);
+      sport_slug: 'basketball',
+      country_name: new RegExp('^' + escapeRegex(req.params.country) + '$', 'i')
+    }).sort({ name: 1 }).lean();
+    return res.json({ success: true, count: competitions.length, data: competitions });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    return res.status(400).json({ success: false, error: error.message });
   }
 };
 
 const getCompetitionsBySport = async (req, res) => {
   try {
-    const { sport } = req.params;
-    const competitions = await BasketballCompetition.find({
-      sport_name: sport,
-    });
-    res.json(competitions);
+    const requestedSport = req.params.sport.toLowerCase();
+    if (requestedSport !== 'basketball') return res.json({ success: true, count: 0, data: [] });
+    const competitions = await BasketballCompetition.find({ sport_slug: 'basketball' }).sort({ name: 1 }).lean();
+    return res.json({ success: true, count: competitions.length, data: competitions });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    return res.status(400).json({ success: false, error: error.message });
   }
 };
 
 const searchCompetitions = async (req, res) => {
   try {
-    const {
-      name,
-      country,
-      sport,
-      season,
-      type,
-      gender,
-      page = 1,
-      limit = 20,
-      sortBy = 'name',
-      sortOrder = 'asc',
-    } = req.query;
-
-    const query = {};
-
-    if (name) {
-      query.name = { $regex: name, $options: 'i' };
+    const { page, limit, skip } = pagination(req.query);
+    const filter = { sport_slug: 'basketball' };
+    const term = req.query.name || req.query.searchTerm;
+    if (term) {
+      const expression = new RegExp(escapeRegex(term), 'i');
+      filter.$or = [{ name: expression }, { slug: expression }, { country_name: expression }];
     }
-
-    if (country) {
-      query.country_name = { $regex: country, $options: 'i' };
-    }
-
-    if (sport) {
-      query.sport_name = { $regex: sport, $options: 'i' };
-    }
-
-    if (season) {
-      query.season = { $regex: season, $options: 'i' };
-    }
-
-    if (type) {
-      query.type = { $regex: type, $options: 'i' };
-    }
-
-    if (gender) {
-      query.gender = { $regex: gender, $options: 'i' };
-    }
-
-    const sort = {};
-    sort[sortBy] = sortOrder === 'desc' ? -1 : 1;
-
-    const skip = (parseInt(page) - 1) * parseInt(limit);
-
-    const competitions = await BasketballCompetition.find(query)
-      .sort(sort)
-      .skip(skip)
-      .limit(parseInt(limit));
-
-    const total = await BasketballCompetition.countDocuments(query);
-
-    res.json({
-      data: competitions,
-      pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        total,
-        pages: Math.ceil(total / parseInt(limit)),
-      },
-    });
+    if (req.query.country) filter.country_name = new RegExp(escapeRegex(req.query.country), 'i');
+    if (req.query.format || req.query.type) filter.format = req.query.format || req.query.type;
+    if (req.query.gender) filter.gender = req.query.gender;
+    const [competitions, total] = await Promise.all([
+      BasketballCompetition.find(filter).sort({ name: 1 }).skip(skip).limit(limit).lean(),
+      BasketballCompetition.countDocuments(filter)
+    ]);
+    return res.json({ success: true, data: competitions, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    return res.status(400).json({ success: false, error: error.message });
   }
 };
 
 const searchCompetitionsAdvanced = async (req, res) => {
   try {
-    const {
-      searchTerm,
-      country_code,
-      country_id,
-      federation,
-      is_national,
-      has_logo,
-      is_cup,
-      is_league,
-      is_international,
-      page = 1,
-      limit = 20,
-      sortBy = 'name',
-      sortOrder = 'asc',
-    } = req.query;
-
-    const query = {};
-
-    if (searchTerm) {
-      query.$or = [
-        { name: { $regex: searchTerm, $options: 'i' } },
-        { country_name: { $regex: searchTerm, $options: 'i' } },
-        { sport_name: { $regex: searchTerm, $options: 'i' } },
-        { season: { $regex: searchTerm, $options: 'i' } },
-      ];
+    const { page, limit, skip } = pagination(req.query);
+    const filter = { sport_slug: 'basketball' };
+    if (req.query.searchTerm) {
+      const expression = new RegExp(escapeRegex(req.query.searchTerm), 'i');
+      filter.$or = [{ name: expression }, { slug: expression }, { country_name: expression }];
     }
-
-    if (country_code) {
-      query.country_code = country_code;
-    }
-
-    if (country_id) {
-      query.country_id = country_id;
-    }
-
-    if (federation) {
-      query.federation = { $regex: federation, $options: 'i' };
-    }
-
-    if (is_national !== undefined) {
-      query.is_national = is_national === 'true';
-    }
-
-    if (has_logo !== undefined) {
-      if (has_logo === 'true') {
-        query.logo = { $exists: true, $ne: null };
-      } else {
-        query.logo = { $exists: false };
-      }
-    }
-
-    if (is_cup !== undefined) {
-      query.is_cup = is_cup === 'true';
-    }
-
-    if (is_league !== undefined) {
-      query.is_league = is_league === 'true';
-    }
-
-    if (is_international !== undefined) {
-      query.is_international = is_international === 'true';
-    }
-
-    const sort = {};
-    sort[sortBy] = sortOrder === 'desc' ? -1 : 1;
-
-    const skip = (parseInt(page) - 1) * parseInt(limit);
-
-    const competitions = await BasketballCompetition.find(query)
-      .sort(sort)
-      .skip(skip)
-      .limit(parseInt(limit));
-
-    const total = await BasketballCompetition.countDocuments(query);
-
-    res.json({
-      data: competitions,
-      pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        total,
-        pages: Math.ceil(total / parseInt(limit)),
-      },
-    });
+    if (req.query.country_code) filter.country_alpha2 = req.query.country_code.toUpperCase();
+    if (req.query.format) filter.format = req.query.format;
+    if (req.query.gender) filter.gender = req.query.gender;
+    const [competitions, total] = await Promise.all([
+      BasketballCompetition.find(filter).sort({ name: 1 }).skip(skip).limit(limit).lean(),
+      BasketballCompetition.countDocuments(filter)
+    ]);
+    return res.json({ success: true, data: competitions, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    return res.status(400).json({ success: false, error: error.message });
   }
 };
 
 const getCompetitionStats = async (req, res) => {
   try {
-    const stats = await BasketballCompetition.aggregate([
-      {
-        $group: {
-          _id: null,
-          totalCompetitions: { $sum: 1 },
-          countries: { $addToSet: '$country_name' },
-          sports: { $addToSet: '$sport_name' },
-          seasons: { $addToSet: '$season' },
-        },
-      },
-      {
-        $project: {
-          _id: 0,
-          totalCompetitions: 1,
-          totalCountries: { $size: '$countries' },
-          totalSports: { $size: '$sports' },
-          totalSeasons: { $size: '$seasons' },
-        },
-      },
+    const [summary] = await BasketballCompetition.aggregate([
+      { $match: { sport_slug: 'basketball' } },
+      { $group: {
+        _id: null,
+        totalCompetitions: { $sum: 1 },
+        countries: { $addToSet: '$country_name' },
+        formats: { $addToSet: '$format' },
+        genders: { $addToSet: '$gender' }
+      } },
+      { $project: {
+        _id: 0,
+        totalCompetitions: 1,
+        totalCountries: { $size: '$countries' },
+        totalFormats: { $size: '$formats' },
+        totalGenders: { $size: '$genders' }
+      } }
     ]);
-
-    const typeStats = await BasketballCompetition.aggregate([
-      {
-        $group: {
-          _id: '$type',
-          count: { $sum: 1 },
-        },
-      },
-      {
-        $sort: { count: -1 },
-      },
-    ]);
-
-    const genderStats = await BasketballCompetition.aggregate([
-      {
-        $group: {
-          _id: '$gender',
-          count: { $sum: 1 },
-        },
-      },
-      {
-        $sort: { count: -1 },
-      },
-    ]);
-
-    res.json({
-      overallStats: stats[0] || {},
-      typeStats,
-      genderStats,
-    });
+    return res.json({ success: true, data: summary || { totalCompetitions: 0, totalCountries: 0, totalFormats: 0, totalGenders: 0 } });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    return res.status(500).json({ success: false, error: error.message });
   }
 };
 
 module.exports = {
-  createCompetition,
-  createMultipleCompetitions,
-  updateCompetition,
-  getSingleCompetition,
-  getAllCompetitions,
-  getCompetitionsByCountry,
-  getCompetitionsBySport,
-  searchCompetitions,
-  searchCompetitionsAdvanced,
-  getCompetitionStats,
+  createCompetition, createMultipleCompetitions, updateCompetition, getSingleCompetition,
+  getAllCompetitions, getCompetitionsByCountry, getCompetitionsBySport,
+  searchCompetitions, searchCompetitionsAdvanced, getCompetitionStats
 };

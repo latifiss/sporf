@@ -1,5 +1,2 @@
 'use strict';
-
-module.exports = {
-  'basketballPlayer.model': require('./basketballPlayer.model')
-};
+module.exports = { player: require('./player.model') };

@@ -1,27 +1,16 @@
 const express = require('express');
+const controller = require('../../../controllers/basketball/competitions/competition.controller');
 const router = express.Router();
-const {
-  createCompetition,
-  createMultipleCompetitions,
-  updateCompetition,
-  getSingleCompetition,
-  getAllCompetitions,
-  getCompetitionsByCountry,
-  getCompetitionsBySport,
-  searchCompetitions,
-  searchCompetitionsAdvanced,
-  getCompetitionStats,
-} = require('../../../controllers/basketball/competition/competition.controller');
 
-router.post('/competitions', createCompetition);
-router.post('/competitions/batch', createMultipleCompetitions);
-router.put('/competitions/:id', updateCompetition);
-router.get('/competitions/:id', getSingleCompetition);
-router.get('/competitions', getAllCompetitions);
-router.get('/competitions/country/:country', getCompetitionsByCountry);
-router.get('/competitions/sport/:sport', getCompetitionsBySport);
-router.get('/competitions/search', searchCompetitions);
-router.get('/competitions/search/advanced', searchCompetitionsAdvanced);
-router.get('/competitions/stats', getCompetitionStats);
+router.post('/batch', controller.createMultipleCompetitions);
+router.post('/', controller.createCompetition);
+router.get('/search/advanced', controller.searchCompetitionsAdvanced);
+router.get('/search', controller.searchCompetitions);
+router.get('/stats', controller.getCompetitionStats);
+router.get('/country/:country', controller.getCompetitionsByCountry);
+router.get('/sport/:sport', controller.getCompetitionsBySport);
+router.get('/', controller.getAllCompetitions);
+router.get('/:id', controller.getSingleCompetition);
+router.put('/:id', controller.updateCompetition);
 
 module.exports = router;

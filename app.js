@@ -11,6 +11,7 @@ const footballStandingRouter = require('./routes/football/competitions/standings
 const footballStatisticsRouter = require('./routes/football/competitions/statistics.route');
 const footballHistoryRouter = require('./routes/football/competitions/history.route');
 const basketballStandingRouter = require('./routes/basketball/competitions/standings/standing.route');
+const basketballEventStatisticsRouter = require('./routes/basketball/events/statistics.route');
 const eventHighlightsRouter = require('./routes/football/events/highlights.routes');
 const eventTVRouter = require('./routes/football/events/channels.routes');
 const eventTopPlayersRouter = require('./routes/football/events/top-player.routes');
@@ -21,7 +22,7 @@ const rugbyTeamRouter = require('./routes/rugby/teams/team.routes');
 const rugbyCompetitionRouter = require('./routes/rugby/competitions/competition.routes');
 const rugbyPlayerRouter = require('./routes/rugby/players/player.routes');
 const basketballTeamRouter = require('./routes/basketball/teams/team.routes');
-const basketballCompetitionRouter = require('./routes/basketball/competitions/competition.routes');
+const basketballCompetitionRouter = require('./routes/basketball/competitions/competition.route');
 const basketballPlayerRouter = require('./routes/basketball/players/player.routes');
 const cricketTeamRouter = require('./routes/cricket/teams/team.routes');
 const cricketCompetitionRouter = require('./routes/cricket/competitions/competition.routes');
@@ -72,10 +73,8 @@ app.use('/api/competition/statistics', footballStatisticsRouter);
 app.use('/api/competition/history', footballHistoryRouter);
 app.use('/api/competition', competitionRouter);
 app.use('/api/events', eventRouter);
-// Backward-compatible alias. New integrations should use /api/events.
-app.use('/api/match', matchRouter);
+app.use('/api/match', matchRouter); // Backward-compatible football alias.
 app.use('/api/standing', footballStandingRouter);
-app.use('/api/basketball/standing', basketballStandingRouter);
 app.use('/api/events/highlights', eventHighlightsRouter);
 app.use('/api/events/channels', eventTVRouter);
 app.use('/api/events/tv', eventTVRouter); // Backward-compatible alias.
@@ -84,12 +83,19 @@ app.use('/api/lineup', lineupRouter);
 app.use('/api/player', playerRouter);
 app.use('/api/events/statistics', matchStatsRouter);
 app.use('/api/match-stats', matchStatsRouter); // Backward-compatible alias.
+
+app.use('/api/basketball/competitions', basketballCompetitionRouter);
+app.use('/api/basketball/competitions/standings', basketballStandingRouter);
+app.use('/api/basketball/standing', basketballStandingRouter); // Backward-compatible alias.
+app.use('/api/basketball/events', basketballEventStatisticsRouter);
+app.use('/api/basketball/teams', basketballTeamRouter);
+app.use('/api/basketball/team', basketballTeamRouter); // Backward-compatible alias.
+app.use('/api/basketball/players', basketballPlayerRouter);
+app.use('/api/basketball/player', basketballPlayerRouter); // Backward-compatible alias.
+
 app.use('/api/rugby/team', rugbyTeamRouter);
 app.use('/api/rugby/competition', rugbyCompetitionRouter);
 app.use('/api/rugby/player', rugbyPlayerRouter);
-app.use('/api/basketball/team', basketballTeamRouter);
-app.use('/api/basketball/competition', basketballCompetitionRouter);
-app.use('/api/basketball/player', basketballPlayerRouter);
 app.use('/api/cricket/team', cricketTeamRouter);
 app.use('/api/cricket/competition', cricketCompetitionRouter);
 app.use('/api/cricket/player', cricketPlayerRouter);
