@@ -3,7 +3,7 @@
 module.exports = {
   'bestPlayer.model': require('./bestPlayer.model'),
   'event.model': require('./event.model'),
-  'eventDetails.model': require('./eventDetails.model'),
+  'event.model': require('./event.model'),
   'eventWatchList.model': require('../watchlist/event-watchlist.model'),
   incidents: require('./incidents.model'),
   'graph.model': require('./graph.model'),
