@@ -26,6 +26,11 @@ const teamSchema = new mongoose.Schema({
     image_url: { type: String, trim: true },
   },
   foundation_timestamp: Number,
+  league_name: { type: String, trim: true, index: true },
+  league_id: { type: Number, index: true },
+  primary_color: { type: String, trim: true },
+  secondary_color: { type: String, trim: true },
+  text_color: { type: String, trim: true },
   competition: {
     id: { type: Number, index: true },
     name: { type: String, trim: true, index: true },
