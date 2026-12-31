@@ -1,7 +1,7 @@
 const cron = require('node-cron');
 const axios = require('axios');
 const { Match } = require('../../../models/football/events/event.model');
-const { MatchWatchList } = require('../../../models/football/events/eventWatchList.model');
+const { MatchWatchList } = require('../../../models/football/watchlist/event-watchlist.model');
 const { mapWithConcurrency } = require('../../../utils/asyncPool');
 const { mapEventToMatch } = require('../../../providers/football/uniscore/event.mapper');
 const { TERMINAL_STATUSES } = require('../../../ingestion/football/events/eventIngestion.service');

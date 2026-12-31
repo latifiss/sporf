@@ -1,5 +1,5 @@
 const { Match } = require('../../../models/football/events/event.model');
-const { MatchWatchList: EventWatchList } = require('../../../models/football/events/eventWatchList.model');
+const { MatchWatchList: EventWatchList } = require('../../../models/football/watchlist/event-watchlist.model');
 const { normalizeEvent } = require('./eventNormalizer');
 
 const LOOKAHEAD_WINDOW_SECONDS = 60 * 60;

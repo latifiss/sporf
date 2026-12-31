@@ -4,7 +4,7 @@ const axios = require('axios');
 const Highlight = require('../../../models/football/highlights/highlights.model');
 const {
   MatchWatchList,
-} = require('../../../models/football/events/eventWatchList.model');
+} = require('../../../models/football/watchlist/event-watchlist.model');
 const { Match } = require('../../../models/football/events/event.model');
 
 const POLL_INTERVAL_CRON = '*/30 * * * *'; // every 30 minutes

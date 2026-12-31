@@ -4,7 +4,7 @@ const TVBroadcast = require('../../../models/football/tv/tv.model');
 const { Match } = require('../../../models/football/events/event.model');
 const {
   MatchWatchList,
-} = require('../../../models/football/events/eventWatchList.model');
+} = require('../../../models/football/watchlist/event-watchlist.model');
 
 const DEBUG = false;
 const DAYS_AHEAD = 8; // Look for matches happening in 6-8 days
