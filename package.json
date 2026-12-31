@@ -9,7 +9,8 @@
     "dev": "node --watch server.js",
     "test": "node --test",
     "test:watch": "node --test --watch",
-    "migrate:football-statistics": "node scripts/migrations/football-event-statistics.js"
+    "migrate:football-statistics": "node scripts/migrations/football-event-statistics.js",
+    "migrate:football-top-players": "node scripts/migrations/football-top-players.js"
   },
   "engines": {
     "node": ">=20"

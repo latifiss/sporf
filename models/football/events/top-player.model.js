@@ -1,158 +1,54 @@
-const BestPlayers = (() => {
 const mongoose = require('mongoose');
-const Schema = mongoose.Schema;
+const { Schema } = mongoose;
 
-const bestPlayersSchema = new Schema({
-  match_id: {
-    type: String,
-    required: true,
-    trim: true,
-    unique: true,
-  },
-  bestHomeTeamPlayers: [
-    {
-      label: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-      player: {
-        name: {
-          type: String,
-          required: true,
-          trim: true,
-        },
-        id: {
-          type: String,
-          required: true,
-          trim: true,
-        },
-        slug: {
-          type: String,
-          required: true,
-          trim: true,
-        },
-      },
-      goals: {
-        type: Number,
-        required: true,
-      },
-      assists: {
-        type: Number,
-        required: true,
-      },
-      value: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-    },
-  ],
-  bestAwayTeamPlayers: [
-    {
-      label: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-      player: {
-        name: {
-          type: String,
-          required: true,
-          trim: true,
-        },
-        id: {
-          type: String,
-          required: true,
-          trim: true,
-        },
-        slug: {
-          type: String,
-          required: true,
-          trim: true,
-        },
-      },
-      goals: {
-        type: Number,
-        required: true,
-      },
-      assists: {
-        type: Number,
-        required: true,
-      },
-      value: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-    },
-  ],
-  mvp: {
-    type: String,
-    required: false,
-    trim: true,
-    default: '',
-  },
-});
+const playerSchema = new Schema({
+  id: { type: String, required: true, trim: true },
+  name: { type: String, required: true, trim: true },
+  slug: { type: String, trim: true, default: '' },
+  competitor_id: { type: String, trim: true, default: null },
+}, { _id: false });
 
-return mongoose.models.BestPlayers || mongoose.model('BestPlayers', bestPlayersSchema);
+const playerMetricSchema = new Schema({
+  key: { type: String, required: true, trim: true },
+  label: { type: String, trim: true, default: '' },
+  value: { type: Schema.Types.Mixed, required: true },
+  unit: { type: String, trim: true, default: '' },
+}, { _id: false });
 
-})();
+const rankedPlayerSchema = new Schema({
+  player: { type: playerSchema, required: true },
+  team_id: { type: String, default: null },
+  team_name: { type: String, trim: true, default: '' },
+  rank: { type: Number, min: 1, default: null },
+  value: { type: Schema.Types.Mixed, default: null },
+  stats: { type: [playerMetricSchema], default: [] },
+  metadata: { type: Schema.Types.Mixed, default: {} },
+}, { _id: false });
 
-const PlayerOfTheMatch = (() => {
-const mongoose = require('mongoose');
-const Schema = mongoose.Schema;
+const playerCategorySchema = new Schema({
+  category: { type: String, required: true, trim: true },
+  metric: { type: String, required: true, trim: true },
+  label: { type: String, trim: true, default: '' },
+  unit: { type: String, trim: true, default: '' },
+  direction: { type: String, enum: ['desc', 'asc'], default: 'desc' },
+  players: { type: [rankedPlayerSchema], default: [] },
+  metadata: { type: Schema.Types.Mixed, default: {} },
+}, { _id: false });
 
-const playerOfTheMatchSchema = new Schema({
-  match_id: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  label: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  player: {
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    id: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    slug: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-  },
-  goals: {
-    type: Number,
-    required: true,
-  },
-  assists: {
-    type: Number,
-    required: true,
-  },
-  value: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  competitor_id: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-});
+const topPlayerSchema = new Schema({
+  match_id: { type: String, required: true, trim: true, unique: true },
+  competition_id: { type: Schema.Types.Mixed, default: null },
+  season_id: { type: String, trim: true, default: null },
+  event_date: { type: Date, default: null },
+  categories: { type: [playerCategorySchema], default: [] },
+  source: { type: String, trim: true, default: '' },
+  metadata: { type: Schema.Types.Mixed, default: {} },
+}, { timestamps: true, collection: 'topplayers' });
 
-return mongoose.models.PlayerOfTheMatch || mongoose.model('PlayerOfTheMatch', playerOfTheMatchSchema);
+topPlayerSchema.index({ match_id: 1 }, { unique: true });
+topPlayerSchema.index({ 'categories.category': 1, 'categories.metric': 1 });
+topPlayerSchema.index({ 'categories.players.player.id': 1 });
+topPlayerSchema.index({ event_date: -1 });
 
-})();
-
-module.exports = { BestPlayers, PlayerOfTheMatch };
+module.exports = mongoose.models.TopPlayer
+  || mongoose.model('TopPlayer', topPlayerSchema, 'topplayers');
