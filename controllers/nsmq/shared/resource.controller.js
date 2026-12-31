@@ -30,7 +30,6 @@ function createResourceController(Model, { searchable = [], filterable = [], pop
       }
       const query = Model.find(filter).sort(sort).skip(skip).limit(limit);
       populate.forEach(path => query.populate(path));
-      if (req.query.includeAnswers === 'true') query.select('+correct_answer +explanation');
       const [data, total] = await Promise.all([query.lean(), Model.countDocuments(filter)]);
       return res.json({ success: true, data, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
     } catch (error) { return res.status(500).json({ success: false, error: error.message }); }
@@ -40,7 +39,6 @@ function createResourceController(Model, { searchable = [], filterable = [], pop
       const query = mongoose.isValidObjectId(req.params.id) ? { _id: req.params.id } : { slug: req.params.id };
       let request = Model.findOne(query);
       populate.forEach(path => request.populate(path));
-      if (req.query.includeAnswers === 'true') request = request.select('+correct_answer +explanation');
       const doc = await request.lean();
       if (!doc) return res.status(404).json({ success: false, error: 'Resource not found' });
       return res.json({ success: true, data: doc });
