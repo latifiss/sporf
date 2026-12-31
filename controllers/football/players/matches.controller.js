@@ -59,8 +59,11 @@ const getMatchStatsSummary = async (req, res) => {
       const teamId = record.playedForTeamMap && String(record.playedForTeamMap[id]);
       const winner = Number(event.winnerCode);
       if (winner === 3) summary.draws++;
-      else if (winner === 1 && teamId === String(event.homeTeam && event.homeTeam.id) || winner === 2 && teamId === String(event.awayTeam && event.awayTeam.id)) summary.wins++;
-      else if (winner === 1 || winner === 2) summary.losses++;
+      else if (teamId && (winner === 1 || winner === 2)) {
+        const playerWon = winner === 1 && teamId === String(event.homeTeam && event.homeTeam.id) || winner === 2 && teamId === String(event.awayTeam && event.awayTeam.id);
+        if (playerWon) summary.wins++;
+        else summary.losses++;
+      }
       const tournament = event.tournament && event.tournament.name || 'Unknown';
       const year = event.startTimestamp ? String(new Date(event.startTimestamp * 1000).getUTCFullYear()) : 'Unknown';
       if (!summary.byTournament[tournament]) summary.byTournament[tournament] = { matches: 0, wins: 0, draws: 0, losses: 0 };
@@ -68,8 +71,11 @@ const getMatchStatsSummary = async (req, res) => {
       summary.byTournament[tournament].matches++;
       summary.byYear[year].matches++;
       if (winner === 3) summary.byTournament[tournament].draws++;
-      else if (winner === 1 && teamId === String(event.homeTeam && event.homeTeam.id) || winner === 2 && teamId === String(event.awayTeam && event.awayTeam.id)) summary.byTournament[tournament].wins++;
-      else if (winner === 1 || winner === 2) summary.byTournament[tournament].losses++;
+      else if (teamId && (winner === 1 || winner === 2)) {
+        const playerWon = winner === 1 && teamId === String(event.homeTeam && event.homeTeam.id) || winner === 2 && teamId === String(event.awayTeam && event.awayTeam.id);
+        if (playerWon) summary.byTournament[tournament].wins++;
+        else summary.byTournament[tournament].losses++;
+      }
     });
     summary.averageRating = ratedMatches ? ratings / ratedMatches : 0;
     res.json(summary);
