@@ -51,6 +51,7 @@ const careerSchema = new Schema(
     player_id: {
       type: String,
       required: true,
+      unique: true,
       index: true,
     },
     data: [careerSeasonSchema],
