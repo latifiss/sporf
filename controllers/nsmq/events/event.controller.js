@@ -14,6 +14,7 @@ const initializeEventRounds = async (req, res) => {
   try {
     let created = [];
     await session.withTransaction(async () => {
+      created = [];
       const event = await Event.findById(req.params.id).session(session);
       if (!event) { const error = new Error('Event not found'); error.status = 404; throw error; }
       const existing = await Round.countDocuments({ event: event._id }).session(session);
