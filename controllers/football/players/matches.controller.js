@@ -27,7 +27,7 @@ const getMatchesByPlayerId = async (req, res) => {
     let events = playerMatches(record);
     if (req.query.tournament) events = events.filter((e) => e.tournament && String(e.tournament.name).toLowerCase().includes(String(req.query.tournament).toLowerCase()));
     if (req.query.seasonId) events = events.filter((e) => String(e.seasonId) === String(req.query.seasonId));
-    if (req.query.teamId) events = events.filter((e) => String(record.playedForTeamMap[e.id]) === String(req.query.teamId));
+    if (req.query.teamId) events = events.filter((e) => String(record.playedForTeamMap && record.playedForTeamMap[e.id]) === String(req.query.teamId));
     if (req.query.from) events = events.filter((e) => e.startTimestamp >= Number(req.query.from));
     if (req.query.to) events = events.filter((e) => e.startTimestamp <= Number(req.query.to));
     events.sort((a,b) => Number(b.startTimestamp || 0) - Number(a.startTimestamp || 0));
@@ -93,7 +93,7 @@ const getMatchesByTeam = async (req, res) => {
   try {
     const record = await Match.findOne({ player_id: String(req.params.playerId) });
     if (!record) return res.status(404).json({ error: 'Player match history not found' });
-    res.json(playerMatches(record).filter((e) => String(record.playedForTeamMap[e.id]) === String(req.params.teamId)));
+    res.json(playerMatches(record).filter((e) => String(record.playedForTeamMap && record.playedForTeamMap[e.id]) === String(req.params.teamId)));
   } catch (error) { res.status(400).json({ error: error.message }); }
 };
 const getRecentMatches = async (req, res) => {
