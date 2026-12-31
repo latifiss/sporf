@@ -17,7 +17,7 @@ const submitAnswer = async (req, res) => {
     if (!mongoose.isValidObjectId(schoolId)) return res.status(400).json({ success: false, error: 'A valid schoolId is required' });
     let response;
     await session.withTransaction(async () => {
-      const question = await Question.findById(req.params.id).select('+correct_answer').session(session);
+      const question = await Question.findById(req.params.id).select('+correct_answer +answers').session(session);
       if (!question) { const error = new Error('Question not found'); error.status = 404; throw error; }
       const round = await Round.findById(question.round).session(session);
       if (!round) throw new Error('Question round not found');
@@ -59,6 +59,7 @@ const safeQuestion = document => {
   const data = document.toObject ? document.toObject() : { ...document };
   delete data.correct_answer;
   delete data.explanation;
+  delete data.answers;
   return data;
 };
 const create = async (req, res) => {
