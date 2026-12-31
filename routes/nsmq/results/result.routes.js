@@ -1,0 +1,14 @@
+'use strict';
+const express = require('express');
+const controller = require('../../../controllers/nsmq/results/result.controller');
+const router = express.Router();
+router.post('/event/:eventId/finalize', controller.finalizeEventResult);
+router.post('/batch', controller.createMany);
+router.post('/', controller.create);
+router.get('/leaderboard', controller.getLeaderboard);
+router.get('/', controller.getAll);
+router.get('/:id', controller.getOne);
+router.patch('/:id', controller.update);
+router.put('/:id', controller.update);
+router.delete('/:id', controller.remove);
+module.exports = router;
