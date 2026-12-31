@@ -52,7 +52,7 @@ List endpoints support page and limit (maximum 100). Search uses search or q. Re
 - Question correct_answer and explanation are hidden from normal reads.
 - Answer submission uses a MongoDB transaction so question, round and event totals remain consistent. Use a replica set or MongoDB Atlas deployment with transaction support.
 - This is a CRUD and ingestion API. It does not scrape the NSMQ website or seed historical data. Store verified source article URLs in source_url.
-- Finalization ranks the schools in one contest. It does not infer season-wide qualification slots or top-runners-up policies; those vary by edition and must be entered from the official season rules.
+- Finalization ranks the schools in one contest. GET /results/top-runners-up?year=2026 ranks regional contest runners-up by their recorded score as a data view; it does not decide the number of slots, cut-off or tie-break policy. Those vary by edition and must be entered from the official season rules.
 - Automatic answer matching normalizes text and checks accepted alternatives. The API is an ingestion/scoring aid, not a replacement for the quiz mistress or official adjudication. Human scorekeepers should resolve spelling, units, partial-credit and ambiguous-answer decisions before submitting outcomes.
 
 ## Sources used for the domain design
