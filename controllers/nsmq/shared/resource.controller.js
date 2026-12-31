@@ -1,7 +1,8 @@
 'use strict';
 const mongoose = require('mongoose');
 
-const escapeRegex = value => String(value).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+const regexMeta = new Set(['.', '*', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', String.fromCharCode(92)]);
+const escapeRegex = value => Array.from(String(value), char => regexMeta.has(char) ? String.fromCharCode(92) + char : char).join('');
 const pagination = query => {
   const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
   const limit = Math.min(100, Math.max(1, Number.parseInt(query.limit, 10) || 25));
