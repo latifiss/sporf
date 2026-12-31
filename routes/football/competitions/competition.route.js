@@ -1,21 +1,13 @@
 const express = require('express');
+const controller = require('../../../controllers/football/competitions/competition.controller');
 const router = express.Router();
-const {
-  createCompetition,
-  updateCompetition,
-  getSingleCompetition,
-  getAllCompetitions,
-  getCompetitionsByCountry,
-  getCompetitionsBySport,
-  searchCompetition,
-} = require('../../../controllers/football/competition/competition.controller');
 
-router.post('/', createCompetition);
-router.put('/:id', updateCompetition);
-router.get('/:id', getSingleCompetition);
-router.get('/', getAllCompetitions);
-router.get('/country/:country', getCompetitionsByCountry);
-router.get('/sport/:sport', getCompetitionsBySport);
-router.get('/search/:query', searchCompetition);
+router.post('/', controller.createCompetition);
+router.get('/', controller.getAllCompetitions);
+router.get('/country/:country', controller.getCompetitionsByCountry);
+router.get('/sport/:sport', controller.getCompetitionsBySport);
+router.get('/search/:query', controller.searchCompetition);
+router.get('/:id', controller.getSingleCompetition);
+router.put('/:id', controller.updateCompetition);
 
 module.exports = router;
