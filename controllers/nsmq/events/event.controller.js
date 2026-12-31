@@ -3,7 +3,7 @@ const Event = require('../../../models/nsmq/events/event.model');
 const { createResourceController } = require('../shared/resource.controller');
 const base = createResourceController(Event, {
   searchable: ['title', 'stage_name', 'region', 'contest_label'],
-  filterable: ['season_year', 'type', 'stage', 'region', 'status'],
+  filterable: ['season', 'season_year', 'type', 'stage', 'region', 'zone', 'contest_number', 'status'],
   populate: ['season', 'participants.school', 'winner', 'rounds'],
   sort: { scheduled_at: -1, createdAt: -1 }
 });
