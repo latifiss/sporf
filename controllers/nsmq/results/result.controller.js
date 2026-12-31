@@ -9,6 +9,13 @@ const base = createResourceController(Result, {
   populate: ['event', 'schools.school', 'winner'],
   sort: { season_year: -1, createdAt: -1 }
 });
+const getEventResult = async (req, res) => {
+  try {
+    const data = await Result.findOne({ event: req.params.eventId }).populate('event', 'title slug type stage season_year scheduled_at').populate('schools.school').populate('schools.round_breakdown.round').populate('winner').lean();
+    if (!data) return res.status(404).json({ success: false, error: 'Result not found for this event' });
+    return res.json({ success: true, data });
+  } catch (error) { return res.status(400).json({ success: false, error: error.message }); }
+};
 const getLeaderboard = async (req, res) => {
   try {
     const year = req.query.year ? Number(req.query.year) : undefined;
@@ -70,4 +77,4 @@ const finalizeEventResult = async (req, res) => {
     return res.json({ success: true, data: result, tie_breaker_required: tie });
   } catch (error) { return res.status(400).json({ success: false, error: error.message }); }
 };
-module.exports = { ...base, getLeaderboard, getTopRunnersUp, finalizeEventResult };
+module.exports = { ...base, getEventResult, getLeaderboard, getTopRunnersUp, finalizeEventResult };
