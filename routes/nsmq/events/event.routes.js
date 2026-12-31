@@ -4,6 +4,7 @@ const controller = require('../../../controllers/nsmq/events/event.controller');
 const router = express.Router();
 router.post('/batch', controller.createMany);
 router.post('/', controller.create);
+router.post('/:id/rounds/initialize', controller.initializeEventRounds);
 router.get('/live', controller.getLiveEvents);
 router.get('/upcoming', controller.getUpcomingEvents);
 router.get('/school/:schoolId', controller.getEventsBySchool);
