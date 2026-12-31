@@ -29,7 +29,7 @@ const questionSchema = new mongoose.Schema({
   difficulty: { type: String, enum: ['easy', 'medium', 'hard'], default: 'medium' },
   clues: [{ sequence: Number, text: String, points: Number }],
   status: { type: String, enum: ['draft', 'active', 'answered', 'skipped'], default: 'draft' },
-  answers: { type: [answerSchema], default: [] },
+  answers: { type: [answerSchema], default: [], select: false },
   source: { type: String, trim: true, default: '' },
   metadata: { type: mongoose.Schema.Types.Mixed, default: {} }
 }, { timestamps: true, collection: 'nsmq_questions' });
