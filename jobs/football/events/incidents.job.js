@@ -3,7 +3,7 @@ const axios = require('axios');
 const Incident = require('../../../models/football/events/incidents.model');
 const {
   MatchWatchList,
-} = require('../../../models/football/events/eventWatchList.model');
+} = require('../../../models/football/watchlist/event-watchlist.model');
 const { Match } = require('../../../models/football/events/event.model');
 
 const POLL_INTERVAL_CRON = '* * * * *'; // every 1 minute
