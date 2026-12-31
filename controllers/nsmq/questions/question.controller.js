@@ -19,22 +19,26 @@ const submitAnswer = async (req, res) => {
     await session.withTransaction(async () => {
       const question = await Question.findById(req.params.id).select('+correct_answer').session(session);
       if (!question) { const error = new Error('Question not found'); error.status = 404; throw error; }
+      const round = await Round.findById(question.round).session(session);
+      if (!round) throw new Error('Question round not found');
+      const passed = req.body.passed === true;
       const correctAnswers = [question.correct_answer, ...question.accepted_answers].filter(Boolean).map(normalize);
-      const isCorrect = correctAnswers.includes(normalize(answer));
-      let points = isCorrect ? question.points : -Math.abs(question.penalty_points || 0);
+      const isCorrect = !passed && correctAnswers.includes(normalize(answer));
+      let points = passed ? Number(round.scoring.pass_points || 0)
+        : isCorrect ? Number(question.points || round.scoring.correct_points || 0)
+          : Number(question.penalty_points || round.scoring.incorrect_points || 0);
       if (isCorrect && question.type === 'riddle' && clue_reached) {
-        const clue = question.clues.find(item => item.sequence === Number(clue_reached));
+        const clue = question.clues.find(item => item.sequence === Number(clue_reached)) ||
+          round.scoring.clue_points.find(item => item.clue === Number(clue_reached));
         if (clue) points = clue.points;
       }
       question.answers.push({ school: schoolId, answer, is_correct: isCorrect, points_awarded: points, response_time_ms, clue_reached, answered_at: new Date() });
       question.status = 'answered';
       await question.save({ session });
-      const round = await Round.findById(question.round).session(session);
-      if (!round) throw new Error('Question round not found');
       let score = round.scores.find(item => String(item.school) === String(schoolId));
       if (!score) { round.scores.push({ school: schoolId, points: 0, correct: 0, incorrect: 0 }); score = round.scores[round.scores.length - 1]; }
       score.points += points;
-      if (isCorrect) score.correct += 1; else score.incorrect += 1;
+      if (passed) score.passed += 1; else if (isCorrect) score.correct += 1; else score.incorrect += 1;
       await round.save({ session });
       const event = await Event.findById(question.event).session(session);
       const participant = event?.participants.find(item => String(item.school) === String(schoolId));
