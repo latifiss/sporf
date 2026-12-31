@@ -67,13 +67,13 @@ app.use(express.urlencoded({ extended: false, limit: process.env.JSON_BODY_LIMIT
 app.use('/health', healthRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/team', teamRouter);
+app.use('/api/competition/statistics', footballStatisticsRouter);
+app.use('/api/competition/history', footballHistoryRouter);
 app.use('/api/competition', competitionRouter);
 app.use('/api/events', eventRouter);
 // Backward-compatible alias. New integrations should use /api/events.
 app.use('/api/match', matchRouter);
 app.use('/api/standing', footballStandingRouter);
-app.use('/api/competition/statistics', footballStatisticsRouter);
-app.use('/api/competition/history', footballHistoryRouter);
 app.use('/api/basketball/standing', basketballStandingRouter);
 app.use('/api/events/highlights', eventHighlightsRouter);
 app.use('/api/events/tv', eventTVRouter);
