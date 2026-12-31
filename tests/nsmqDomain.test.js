@@ -42,6 +42,7 @@ test('NSMQ round scoring presets are applied and can be overridden', async () =>
 test('NSMQ question answer keys remain hidden from normal reads', () => {
   assert.equal(Question.schema.path('correct_answer').options.select, false);
   assert.equal(Question.schema.path('explanation').options.select, false);
+  assert.equal(Question.schema.path('answers').options.select, false);
   assert.equal(Question.collection.name, 'nsmq_questions');
 });
 
