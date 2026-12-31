@@ -30,7 +30,7 @@ All routes are mounted under /api/nsmq.
 | Schools | GET/POST /schools; POST /schools/batch; GET/PUT/PATCH/DELETE /schools/:id |
 | Seasons | GET/POST /seasons; POST /seasons/batch; GET/PUT/PATCH/DELETE /seasons/:id |
 | Events | GET/POST /events; POST /events/batch; GET/PUT/PATCH/DELETE /events/:id |
-| Event discovery | GET /events/live; GET /events/upcoming; GET /events/school/:schoolId |
+| Event discovery | GET /events/live; GET /events/upcoming; GET /events/school/:schoolId; POST /events/:id/rounds/initialize |
 | Rounds | GET/POST /rounds; POST /rounds/batch; GET /rounds/event/:eventId; GET/PUT/PATCH/DELETE /rounds/:id |
 | Questions | GET/POST /questions; POST /questions/batch; POST /questions/:id/answers; GET/PUT/PATCH/DELETE /questions/:id |
 | Results | GET/POST /results; POST /results/batch; POST /results/event/:eventId/finalize; GET /results/event/:eventId; GET /results/leaderboard; GET /results/top-runners-up; GET/PUT/PATCH/DELETE /results/:id |
@@ -41,7 +41,7 @@ List endpoints support page and limit (maximum 100). Search uses search or q. Re
 1. Create a season with year, dates, host venue and the published qualification policy.
 2. Create the participating schools.
 3. Create each event with season, type, stage, region, schedule, venue and two to four participant school IDs.
-4. Create its five rounds in sequence and configure scoring for that season.
+4. Call POST /events/:id/rounds/initialize to create the five standard rounds in order, then adjust scoring to the published rules for that season. The endpoint refuses to duplicate existing rounds.
 5. Add questions to each round. Answer keys and explanations are excluded from ordinary question reads.
 6. Submit adjudicated answers to POST /questions/:id/answers. A pass/throw-over uses { schoolId, passed: true }.
 7. Finalize with POST /results/event/:eventId/finalize. A tied top score is flagged for a separate tie-breaker event.
