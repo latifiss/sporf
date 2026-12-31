@@ -26,6 +26,26 @@ const getLeaderboard = async (req, res) => {
     return res.json({ success: true, data });
   } catch (error) { return res.status(500).json({ success: false, error: error.message }); }
 };
+const getTopRunnersUp = async (req, res) => {
+  try {
+    const year = req.query.year ? Number(req.query.year) : undefined;
+    const match = { type: 'regional' };
+    if (year) match.season_year = year;
+    const data = await Result.aggregate([
+      { $match: match },
+      { $unwind: '$schools' },
+      { $match: { 'schools.position': { $gt: 1 } } },
+      { $sort: { 'schools.total_points': -1, season_year: -1 } },
+      { $lookup: { from: 'nsmq_schools', localField: 'schools.school', foreignField: '_id', as: 'school' } },
+      { $unwind: '$school' },
+      { $lookup: { from: 'nsmq_events', localField: 'event', foreignField: '_id', as: 'event' } },
+      { $unwind: '$event' },
+      { $project: { _id: 0, school: 1, points: '$schools.total_points', position: '$schools.position', event: 1, season_year: 1 } },
+      { $limit: Math.min(100, Number(req.query.limit) || 50) }
+    ]);
+    return res.json({ success: true, data });
+  } catch (error) { return res.status(500).json({ success: false, error: error.message }); }
+};
 const finalizeEventResult = async (req, res) => {
   try {
     const event = await Event.findById(req.params.eventId).populate('participants.school');
@@ -50,4 +70,4 @@ const finalizeEventResult = async (req, res) => {
     return res.json({ success: true, data: result, tie_breaker_required: tie });
   } catch (error) { return res.status(400).json({ success: false, error: error.message }); }
 };
-module.exports = { ...base, getLeaderboard, finalizeEventResult };
+module.exports = { ...base, getLeaderboard, getTopRunnersUp, finalizeEventResult };
