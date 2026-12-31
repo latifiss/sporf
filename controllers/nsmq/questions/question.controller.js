@@ -30,8 +30,8 @@ const submitAnswer = async (req, res) => {
       const correctAnswers = [question.correct_answer, ...question.accepted_answers].filter(Boolean).map(normalize);
       const isCorrect = !passed && correctAnswers.includes(normalize(answer));
       let points = passed ? Number(round.scoring.pass_points || 0)
-        : isCorrect ? Number(question.points || round.scoring.correct_points || 0)
-          : Number(question.penalty_points || round.scoring.incorrect_points || 0);
+        : isCorrect ? Number(question.points ?? round.scoring.correct_points ?? 0)
+          : -Math.abs(Number(question.penalty_points ?? round.scoring.incorrect_points ?? 0));
       if (isCorrect && question.type === 'riddle' && clue_reached) {
         const clue = question.clues.find(item => item.sequence === Number(clue_reached)) ||
           round.scoring.clue_points.find(item => item.clue === Number(clue_reached));
