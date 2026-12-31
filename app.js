@@ -13,8 +13,6 @@ const footballHistoryRouter = require('./routes/football/competitions/history.ro
 const basketballStandingRouter = require('./routes/basketball/competitions/standings/standing.route');
 const eventHighlightsRouter = require('./routes/football/events/highlights.routes');
 const eventTVRouter = require('./routes/football/events/channels.routes');
-const eventMediaRouter = require('./routes/football/events/highlight-media.routes');
-const eventChannelDirectoryRouter = require('./routes/football/events/channel-directory.routes');
 const eventTopPlayersRouter = require('./routes/football/events/top-player.routes');
 const lineupRouter = require('./routes/football/events/lineups.route');
 const playerRouter = require('./routes/football/players/player.route');
@@ -81,8 +79,6 @@ app.use('/api/basketball/standing', basketballStandingRouter);
 app.use('/api/events/highlights', eventHighlightsRouter);
 app.use('/api/events/channels', eventTVRouter);
 app.use('/api/events/tv', eventTVRouter); // Backward-compatible alias.
-app.use('/api/events/highlights/media', eventMediaRouter);
-app.use('/api/events/channel-directory', eventChannelDirectoryRouter);
 app.use('/api/events/top-players', eventTopPlayersRouter);
 app.use('/api/lineup', lineupRouter);
 app.use('/api/player', playerRouter);
