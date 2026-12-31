@@ -1,7 +1,7 @@
 // jobs/highlightJob.js
 const cron = require('node-cron');
 const axios = require('axios');
-const Highlight = require('../../../models/football/highlights/highlights.model');
+const Highlight = require('../../../models/football/events/highlights.model');
 const {
   MatchWatchList,
 } = require('../../../models/football/watchlist/event-watchlist.model');

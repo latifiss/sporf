@@ -1,4 +1,4 @@
-const Media = require('../../models/football/highlights/media.model');
+const Media = require('../../../models/football/events/highlight-media.model');
 const { Match } = require('../../../models/football/events/event.model');
 
 exports.getAllMedia = async (req, res) => {

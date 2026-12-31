@@ -18,7 +18,7 @@ const {
   searchChannels,
   getLiveEventsByChannel,
   getUpcomingEventsByChannel,
-} = require('../../controllers/football/tv/channel.controller');
+} = require('../../../controllers/football/events/channel.controller');
 
 router.post('/channels', createChannel);
 router.post('/channels/multiple', createMultipleChannels);

@@ -1,6 +1,6 @@
 const cron = require('node-cron');
 const axios = require('axios');
-const TVBroadcast = require('../../../models/football/tv/tv.model');
+const TVBroadcast = require('../../../models/football/events/channels.model');
 const { Match } = require('../../../models/football/events/event.model');
 const {
   MatchWatchList,
