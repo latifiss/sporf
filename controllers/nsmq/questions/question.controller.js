@@ -9,7 +9,7 @@ const base = createResourceController(Question, {
   filterable: ['event', 'round', 'subject', 'type', 'difficulty', 'status'],
   sort: { event: 1, round: 1, sequence: 1 }
 });
-const normalize = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '');
+const normalize = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 const submitAnswer = async (req, res) => {
   const session = await mongoose.startSession();
   try {
