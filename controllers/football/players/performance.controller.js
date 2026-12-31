@@ -1,411 +1,121 @@
-const PlayerStats = require('../../models/football/players/performance.model');
+const PlayerPerformance = require('../../../models/football/players/performance.model');
+
+const pageOptions = (query) => ({
+  page: Math.max(1, Number(query.page) || 1),
+  limit: Math.min(100, Math.max(1, Number(query.limit) || 20)),
+});
+const numericId = (value) => String(value);
 
 const createPlayerStats = async (req, res) => {
-  try {
-    const stats = new PlayerStats(req.body);
-    await stats.save();
-    res.status(201).json(stats);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  try { const stats = await PlayerPerformance.create(req.body); res.status(201).json(stats); }
+  catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const createMultiplePlayerStats = async (req, res) => {
   try {
-    if (!Array.isArray(req.body)) {
-      return res
-        .status(400)
-        .json({ error: 'Request body must be an array of player stats' });
-    }
-    const stats = await PlayerStats.insertMany(req.body, { ordered: false });
+    if (!Array.isArray(req.body)) return res.status(400).json({ error: 'Request body must be an array' });
+    const stats = await PlayerPerformance.insertMany(req.body, { ordered: false });
     res.status(201).json(stats);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const updatePlayerStats = async (req, res) => {
   try {
-    const { id } = req.params;
-    const stats = await PlayerStats.findByIdAndUpdate(id, req.body, {
-      new: true,
-    });
-    if (!stats) {
-      return res.status(404).json({ error: 'Player stats not found' });
-    }
+    const stats = await PlayerPerformance.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    if (!stats) return res.status(404).json({ error: 'Player performance record not found' });
     res.json(stats);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const deletePlayerStats = async (req, res) => {
   try {
-    const { id } = req.params;
-    const stats = await PlayerStats.findByIdAndDelete(id);
-    if (!stats) {
-      return res.status(404).json({ error: 'Player stats not found' });
-    }
-    res.json({ message: 'Player stats deleted successfully' });
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+    const stats = await PlayerPerformance.findByIdAndDelete(req.params.id);
+    if (!stats) return res.status(404).json({ error: 'Player performance record not found' });
+    res.json({ message: 'Player performance record deleted' });
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const getSinglePlayerStats = async (req, res) => {
   try {
-    const { id } = req.params;
-    const stats = await PlayerStats.findById(id);
-    if (!stats) {
-      return res.status(404).json({ error: 'Player stats not found' });
-    }
+    const stats = await PlayerPerformance.findById(req.params.id);
+    if (!stats) return res.status(404).json({ error: 'Player performance record not found' });
     res.json(stats);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
-const getTopScorers = async (req, res) => {
-  try {
-    const { competitionId, season, limit = 20 } = req.query;
-
-    const query = {};
-    if (competitionId) query.competition_id = parseInt(competitionId);
-    if (season) query.season = season;
-
-    const topScorers = await PlayerStats.find(query)
-      .sort({ goals: -1, matches_played: 1 })
-      .limit(parseInt(limit))
-      .select(
-        'player_name team_name goals matches_played assists player_image position nationality'
-      );
-
-    res.json(topScorers);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-};
-
-const getTopScorersByCompetition = async (req, res) => {
-  try {
-    const { competitionId } = req.params;
-    const { season, limit = 20 } = req.query;
-
-    const query = { competition_id: parseInt(competitionId) };
-    if (season) query.season = season;
-
-    const topScorers = await PlayerStats.find(query)
-      .sort({ goals: -1, matches_played: 1 })
-      .limit(parseInt(limit))
-      .select(
-        'player_name team_name goals matches_played assists player_image position nationality'
-      );
-
-    res.json(topScorers);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-};
-
-const getTopAssists = async (req, res) => {
-  try {
-    const { competitionId, season, limit = 20 } = req.query;
-
-    const query = {};
-    if (competitionId) query.competition_id = parseInt(competitionId);
-    if (season) query.season = season;
-
-    const topAssists = await PlayerStats.find(query)
-      .sort({ assists: -1, matches_played: 1 })
-      .limit(parseInt(limit))
-      .select(
-        'player_name team_name assists matches_played goals player_image position nationality'
-      );
-
-    res.json(topAssists);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-};
-
-const getTopAssistsByCompetition = async (req, res) => {
-  try {
-    const { competitionId } = req.params;
-    const { season, limit = 20 } = req.query;
-
-    const query = { competition_id: parseInt(competitionId) };
-    if (season) query.season = season;
-
-    const topAssists = await PlayerStats.find(query)
-      .sort({ assists: -1, matches_played: 1 })
-      .limit(parseInt(limit))
-      .select(
-        'player_name team_name assists matches_played goals player_image position nationality'
-      );
-
-    res.json(topAssists);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-};
-
-const getCleanSheets = async (req, res) => {
-  try {
-    const { competitionId, season, limit = 20 } = req.query;
-
-    const query = { position: { $in: ['Goalkeeper', 'GK', 'Goalkeepers'] } };
-    if (competitionId) query.competition_id = parseInt(competitionId);
-    if (season) query.season = season;
-
-    const cleanSheets = await PlayerStats.find(query)
-      .sort({ clean_sheets: -1, matches_played: 1 })
-      .limit(parseInt(limit))
-      .select(
-        'player_name team_name clean_sheets matches_played goals_conceded player_image position nationality'
-      );
-
-    res.json(cleanSheets);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-};
-
-const getCleanSheetsByCompetition = async (req, res) => {
-  try {
-    const { competitionId } = req.params;
-    const { season, limit = 20 } = req.query;
-
-    const query = {
-      competition_id: parseInt(competitionId),
-      position: { $in: ['Goalkeeper', 'GK', 'Goalkeepers'] },
-    };
-    if (season) query.season = season;
-
-    const cleanSheets = await PlayerStats.find(query)
-      .sort({ clean_sheets: -1, matches_played: 1 })
-      .limit(parseInt(limit))
-      .select(
-        'player_name team_name clean_sheets matches_played goals_conceded player_image position nationality'
-      );
-
-    res.json(cleanSheets);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-};
-
 const getPlayerStatsByPlayerId = async (req, res) => {
   try {
-    const { playerId } = req.params;
-    const { season } = req.query;
-
-    const query = { player_id: parseInt(playerId) };
-    if (season) query.season = season;
-
-    const stats = await PlayerStats.find(query);
-    res.json(stats);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+    const query = { player_id: numericId(req.params.playerId) };
+    if (req.query.scope) query.scope = req.query.scope;
+    if (req.query.season) query.season = req.query.season;
+    if (req.query.competitionId) query.competition_id = numericId(req.query.competitionId);
+    const stats = await PlayerPerformance.find(query).sort({ season: -1, competition_name: 1 });
+    res.json({ player_id: query.player_id, total: stats.length, statistics: stats });
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const getPlayerStatsByTeam = async (req, res) => {
   try {
-    const { teamId } = req.params;
-    const { season, sortBy = 'goals' } = req.query;
-
-    const query = { team_id: parseInt(teamId) };
-    if (season) query.season = season;
-
-    const sortField =
-      sortBy === 'assists'
-        ? { assists: -1 }
-        : sortBy === 'clean_sheets'
-        ? { clean_sheets: -1 }
-        : { goals: -1 };
-
-    const stats = await PlayerStats.find(query).sort(sortField);
+    const query = { team_id: numericId(req.params.teamId), scope: 'club' };
+    if (req.query.season) query.season = req.query.season;
+    const stats = await PlayerPerformance.find(query).sort({ goals: -1, assists: -1 });
     res.json(stats);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const getPlayerStatsByCompetition = async (req, res) => {
   try {
-    const { competitionId } = req.params;
-    const { season, sortBy = 'goals' } = req.query;
-
-    const query = { competition_id: parseInt(competitionId) };
-    if (season) query.season = season;
-
-    const sortField =
-      sortBy === 'assists'
-        ? { assists: -1 }
-        : sortBy === 'clean_sheets'
-        ? { clean_sheets: -1 }
-        : { goals: -1 };
-
-    const stats = await PlayerStats.find(query).sort(sortField);
+    const query = { competition_id: numericId(req.params.competitionId) };
+    if (req.query.season) query.season = req.query.season;
+    if (req.query.scope) query.scope = req.query.scope;
+    const sortBy = ['goals','assists','average_rating','minutes_played','appearances','clean_sheets'].includes(req.query.sortBy) ? req.query.sortBy : 'goals';
+    const stats = await PlayerPerformance.find(query).sort({ [sortBy]: -1 });
     res.json(stats);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const getPlayerStatsBySeason = async (req, res) => {
   try {
-    const { season } = req.params;
-    const { limit = 50 } = req.query;
-
-    const stats = await PlayerStats.find({ season })
-      .sort({ goals: -1, assists: -1 })
-      .limit(parseInt(limit));
-
+    const stats = await PlayerPerformance.find({ season: req.params.season, ...(req.query.scope ? { scope: req.query.scope } : {}) }).sort({ goals: -1, assists: -1 });
     res.json(stats);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
 const searchPlayerStats = async (req, res) => {
   try {
-    const { query } = req.params;
-    const { limit = 20 } = req.query;
-
-    const stats = await PlayerStats.find({
-      $or: [
-        { player_name: { $regex: query, $options: 'i' } },
-        { team_name: { $regex: query, $options: 'i' } },
-        { competition_name: { $regex: query, $options: 'i' } },
-      ],
-    })
-      .limit(parseInt(limit))
-      .select(
-        'player_name team_name competition_name goals assists matches_played season'
-      );
-
+    const term = String(req.params.query || '').trim();
+    const stats = await PlayerPerformance.find({ $or: ['player_name','team_name','national_team_name','competition_name'].map((field) => ({ [field]: { $regex: term, $options: 'i' } })) }).limit(Math.min(100, Number(req.query.limit) || 20));
     res.json(stats);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
+const getTopPlayers = async (req, res) => {
+  try {
+    const { stat = 'goals', competitionId, season, scope = 'club', limit = 20 } = req.query;
+    const allowed = ['goals','assists','average_rating','minutes_played','appearances','clean_sheets','shots','key_passes'];
+    if (!allowed.includes(stat)) return res.status(400).json({ error: 'Unsupported ranking statistic', allowed });
+    const query = { scope };
+    if (competitionId) query.competition_id = numericId(competitionId);
+    if (season) query.season = season;
+    const results = await PlayerPerformance.find(query).sort({ [stat]: -1, appearances: -1 }).limit(Math.min(100, Math.max(1, Number(limit) || 20)));
+    res.json(results);
+  } catch (error) { res.status(400).json({ error: error.message }); }
+};
 const getCombinedStats = async (req, res) => {
   try {
-    const { competitionId, season, limit = 10 } = req.query;
-
-    const query = {};
-    if (competitionId) query.competition_id = parseInt(competitionId);
-    if (season) query.season = season;
-
-    const [topScorers, topAssists, cleanSheets] = await Promise.all([
-      PlayerStats.find(query)
-        .sort({ goals: -1 })
-        .limit(parseInt(limit))
-        .select('player_name team_name goals player_image'),
-
-      PlayerStats.find(query)
-        .sort({ assists: -1 })
-        .limit(parseInt(limit))
-        .select('player_name team_name assists player_image'),
-
-      PlayerStats.find({ ...query, position: { $in: ['Goalkeeper', 'GK'] } })
-        .sort({ clean_sheets: -1 })
-        .limit(parseInt(limit))
-        .select('player_name team_name clean_sheets player_image'),
+    const query = { scope: req.query.scope || 'club' };
+    if (req.query.competitionId) query.competition_id = numericId(req.query.competitionId);
+    if (req.query.season) query.season = req.query.season;
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+    const [scorers, assists, ratings, cleanSheets] = await Promise.all([
+      PlayerPerformance.find(query).sort({ goals: -1 }).limit(limit),
+      PlayerPerformance.find(query).sort({ assists: -1 }).limit(limit),
+      PlayerPerformance.find(query).sort({ average_rating: -1 }).limit(limit),
+      PlayerPerformance.find({ ...query, position: { $in: ['Goalkeeper','GK','Goalkeepers'] } }).sort({ clean_sheets: -1 }).limit(limit),
     ]);
-
-    res.json({
-      top_scorers: topScorers,
-      top_assists: topAssists,
-      clean_sheets: cleanSheets,
-    });
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+    res.json({ top_scorers: scorers, top_assists: assists, top_ratings: ratings, clean_sheets: cleanSheets });
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
-const getCombinedStatsByCompetition = async (req, res) => {
-  try {
-    const { competitionId } = req.params;
-    const { season, limit = 10 } = req.query;
-
-    const query = { competition_id: parseInt(competitionId) };
-    if (season) query.season = season;
-
-    const [topScorers, topAssists, cleanSheets] = await Promise.all([
-      PlayerStats.find(query)
-        .sort({ goals: -1 })
-        .limit(parseInt(limit))
-        .select('player_name team_name goals player_image'),
-
-      PlayerStats.find(query)
-        .sort({ assists: -1 })
-        .limit(parseInt(limit))
-        .select('player_name team_name assists player_image'),
-
-      PlayerStats.find({ ...query, position: { $in: ['Goalkeeper', 'GK'] } })
-        .sort({ clean_sheets: -1 })
-        .limit(parseInt(limit))
-        .select('player_name team_name clean_sheets player_image'),
-    ]);
-
-    res.json({
-      top_scorers: topScorers,
-      top_assists: topAssists,
-      clean_sheets: cleanSheets,
-    });
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-};
-
 const bulkUpdatePlayerStats = async (req, res) => {
   try {
-    if (!Array.isArray(req.body)) {
-      return res
-        .status(400)
-        .json({ error: 'Request body must be an array of updates' });
-    }
-
-    const bulkOps = req.body.map((update) => ({
-      updateOne: {
-        filter: {
-          player_id: update.player_id,
-          competition_id: update.competition_id,
-          season: update.season,
-        },
-        update: { $set: update },
-        upsert: true,
-      },
-    }));
-
-    const result = await PlayerStats.bulkWrite(bulkOps);
+    if (!Array.isArray(req.body)) return res.status(400).json({ error: 'Request body must be an array' });
+    const operations = req.body.map((record) => {
+      if (!record.player_id) throw new Error('Every record requires player_id');
+      const filter = { player_id: String(record.player_id), scope: record.scope || 'club', competition_id: record.competition_id == null ? null : String(record.competition_id), season: record.season || null };
+      return { updateOne: { filter, update: { $set: record }, upsert: true } };
+    });
+    const result = await PlayerPerformance.bulkWrite(operations, { ordered: false });
     res.json(result);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+  } catch (error) { res.status(400).json({ error: error.message }); }
 };
-
-module.exports = {
-  createPlayerStats,
-  createMultiplePlayerStats,
-  updatePlayerStats,
-  deletePlayerStats,
-  getSinglePlayerStats,
-  getTopScorers,
-  getTopScorersByCompetition,
-  getTopAssists,
-  getTopAssistsByCompetition,
-  getCleanSheets,
-  getCleanSheetsByCompetition,
-  getPlayerStatsByPlayerId,
-  getPlayerStatsByTeam,
-  getPlayerStatsByCompetition,
-  getPlayerStatsBySeason,
-  searchPlayerStats,
-  getCombinedStats,
-  getCombinedStatsByCompetition,
-  bulkUpdatePlayerStats,
-};
+module.exports = { createPlayerStats, createMultiplePlayerStats, updatePlayerStats, deletePlayerStats, getSinglePlayerStats, getPlayerStatsByPlayerId, getPlayerStatsByTeam, getPlayerStatsByCompetition, getPlayerStatsBySeason, searchPlayerStats, getTopPlayers, getCombinedStats, bulkUpdatePlayerStats };
