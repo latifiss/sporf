@@ -40,7 +40,8 @@ roundSchema.pre('validate', function applyStandardScoring(next) {
     riddles: { correct_points: 0, incorrect_points: 0, partial_credit: false, clue_points: [{ clue: 1, points: 5 }, { clue: 2, points: 4 }, { clue: 3, points: 3 }], notes: 'Award points according to the clue on which the answer is found.' }
   };
   const preset = defaults[this.code];
-  if (preset && this.scoring.correct_points === 0 && this.scoring.incorrect_points === 0 && (!this.scoring.clue_points || this.scoring.clue_points.length === 0)) {
+  const hasCustomScoring = this.isModified('scoring.correct_points') || this.isModified('scoring.incorrect_points') || this.isModified('scoring.pass_points') || this.isModified('scoring.clue_points') || this.isModified('scoring.partial_credit');
+  if (preset && !hasCustomScoring) {
     this.scoring = { ...preset, ...(this.scoring.notes ? { notes: this.scoring.notes } : {}) };
   }
   next();
