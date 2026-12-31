@@ -34,6 +34,9 @@ test('NSMQ round scoring presets are applied and can be overridden', async () =>
   await custom.validate();
   assert.equal(custom.scoring.correct_points, 4);
   assert.equal(custom.scoring.incorrect_points, -2);
+  const zeroPointRule = new Round({ event: '64b000000000000000000001', code: 'true_false', name: 'Custom zero rule', sequence: 5, scoring: { correct_points: 0, incorrect_points: 0, custom: true } });
+  await zeroPointRule.validate();
+  assert.equal(zeroPointRule.scoring.correct_points, 0);
 });
 
 test('NSMQ question answer keys remain hidden from normal reads', () => {
