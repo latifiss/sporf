@@ -28,6 +28,12 @@ const cricketTeamRouter = require('./routes/cricket/teams/team.routes');
 const cricketCompetitionRouter = require('./routes/cricket/competitions/competition.routes');
 const cricketPlayerRouter = require('./routes/cricket/players/player.routes');
 const adminRouter = require('./routes/shared/admin.routes');
+const nsmqSchoolRouter = require('./routes/nsmq/schools/school.routes');
+const nsmqSeasonRouter = require('./routes/nsmq/seasons/season.routes');
+const nsmqEventRouter = require('./routes/nsmq/events/event.routes');
+const nsmqRoundRouter = require('./routes/nsmq/rounds/round.routes');
+const nsmqQuestionRouter = require('./routes/nsmq/questions/question.routes');
+const nsmqResultRouter = require('./routes/nsmq/results/result.routes');
 const requestContext = require('./middleware/requestContext');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
@@ -68,6 +74,14 @@ app.use(express.urlencoded({ extended: false, limit: process.env.JSON_BODY_LIMIT
 
 app.use('/health', healthRouter);
 app.use('/api/admin', adminRouter);
+
+// National Science & Maths Quiz domain.
+app.use('/api/nsmq/schools', nsmqSchoolRouter);
+app.use('/api/nsmq/seasons', nsmqSeasonRouter);
+app.use('/api/nsmq/events', nsmqEventRouter);
+app.use('/api/nsmq/rounds', nsmqRoundRouter);
+app.use('/api/nsmq/questions', nsmqQuestionRouter);
+app.use('/api/nsmq/results', nsmqResultRouter);
 app.use('/api/team', teamRouter);
 app.use('/api/competition/statistics', footballStatisticsRouter);
 app.use('/api/competition/history', footballHistoryRouter);
