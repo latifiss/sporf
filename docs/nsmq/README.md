@@ -2,6 +2,10 @@
 
 The NSMQ domain models Ghana's National Science & Maths Quiz as seasons containing contests/events. Events contain participating schools and ordered quiz rounds; rounds contain questions; adjudicated answers update scores; finalized contests produce result records and leaderboard data.
 
+## School profiles
+
+School records support optional `x_url`, `facebook_url` and `tiktok_url` fields for the school's social profiles. All three are optional and default to an empty string; school creation and updates do not require them.
+
 ## Event types
 - regional: regional competitions.
 - qualifiers: qualification contests and qualification tie-breakers.
@@ -39,7 +43,7 @@ List endpoints support page and limit (maximum 100). Search uses search or q. Re
 
 ## Suggested ingestion sequence
 1. Create a season with year, dates, host venue and the published qualification policy.
-2. Create the participating schools.
+2. Create the participating schools. Include any available X, Facebook or TikTok profile URLs; these fields are optional.
 3. Create each event with season, type, stage, region, schedule, venue and two to four participant school IDs.
 4. Call POST /events/:id/rounds/initialize to create the five standard rounds in order, then adjust scoring to the published rules for that season. The endpoint refuses to duplicate existing rounds.
 5. Add questions to each round. Answer keys and explanations are excluded from ordinary question reads.

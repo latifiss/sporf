@@ -13,6 +13,9 @@ const schoolSchema = new mongoose.Schema({
   school_type: { type: String, enum: ['SHS', 'SHTS', 'STEM', 'other'], default: 'SHS' },
   logo_url: { type: String, trim: true, default: '' },
   website: { type: String, trim: true, default: '' },
+  x_url: { type: String, trim: true, default: '' },
+  facebook_url: { type: String, trim: true, default: '' },
+  tiktok_url: { type: String, trim: true, default: '' },
   is_active: { type: Boolean, default: true, index: true },
   metadata: { type: mongoose.Schema.Types.Mixed, default: {} }
 }, { timestamps: true, collection: 'nsmq_schools' });
