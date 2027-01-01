@@ -15,6 +15,7 @@ const schoolSchema = new mongoose.Schema({
   website: { type: String, trim: true, default: '' },
   x_url: { type: String, trim: true, default: '' },
   facebook_url: { type: String, trim: true, default: '' },
+  instagram_url: { type: String, trim: true, default: '' },
   tiktok_url: { type: String, trim: true, default: '' },
   is_active: { type: Boolean, default: true, index: true },
   metadata: { type: mongoose.Schema.Types.Mixed, default: {} }
