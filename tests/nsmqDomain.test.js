@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const app = require('../app');
 const NSMQ = require('../models/nsmq');
+const School = require('../models/nsmq/schools/school.model');
 const Event = require('../models/nsmq/events/event.model');
 const Round = require('../models/nsmq/rounds/round.model');
 const Question = require('../models/nsmq/questions/question.model');
@@ -10,6 +11,26 @@ const Question = require('../models/nsmq/questions/question.model');
 test('NSMQ application routes and all domain models load', () => {
   assert.ok(app);
   for (const model of Object.values(NSMQ)) assert.ok(model);
+});
+
+test('NSMQ school social profile URLs are optional and default to empty strings', () => {
+  const school = new School({ name: 'Example School', slug: 'example-school' });
+  assert.equal(school.validateSync(), undefined);
+  assert.equal(school.x_url, '');
+  assert.equal(school.facebook_url, '');
+  assert.equal(school.tiktok_url, '');
+
+  const withProfiles = new School({
+    name: 'Profile School',
+    slug: 'profile-school',
+    x_url: 'https://x.com/example',
+    facebook_url: 'https://facebook.com/example',
+    tiktok_url: 'https://www.tiktok.com/@example'
+  });
+  assert.equal(withProfiles.validateSync(), undefined);
+  assert.equal(withProfiles.x_url, 'https://x.com/example');
+  assert.equal(withProfiles.facebook_url, 'https://facebook.com/example');
+  assert.equal(withProfiles.tiktok_url, 'https://www.tiktok.com/@example');
 });
 
 test('NSMQ event types and championship stages are explicit and independent', () => {
