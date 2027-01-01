@@ -18,6 +18,7 @@ test('NSMQ school social profile URLs are optional and default to empty strings'
   assert.equal(school.validateSync(), undefined);
   assert.equal(school.x_url, '');
   assert.equal(school.facebook_url, '');
+  assert.equal(school.instagram_url, '');
   assert.equal(school.tiktok_url, '');
 
   const withProfiles = new School({
@@ -25,11 +26,13 @@ test('NSMQ school social profile URLs are optional and default to empty strings'
     slug: 'profile-school',
     x_url: 'https://x.com/example',
     facebook_url: 'https://facebook.com/example',
+    instagram_url: 'https://www.instagram.com/example',
     tiktok_url: 'https://www.tiktok.com/@example'
   });
   assert.equal(withProfiles.validateSync(), undefined);
   assert.equal(withProfiles.x_url, 'https://x.com/example');
   assert.equal(withProfiles.facebook_url, 'https://facebook.com/example');
+  assert.equal(withProfiles.instagram_url, 'https://www.instagram.com/example');
   assert.equal(withProfiles.tiktok_url, 'https://www.tiktok.com/@example');
 });
 
